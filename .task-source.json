@@ -1,0 +1,2362 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "ML训练与推理系统",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "质量保障",
+    "技术讨论",
+    "问题排查与诊断"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "现有数据快照、时间窗观察和按代推理为新的 ML 交付能力提供接入及验证面。",
+      "source_anchors": [
+        "axial/datasets.py",
+        "axial/serving.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "基线正向与边界检查通过，未确认有可收录的真实缺陷。"
+    },
+    "代码重构": {
+      "status": "unsupported",
+      "reason": "时点联结目前由单一特征职责提供；本轮未证明需要保持外部行为却必须重新划分的困难交付。",
+      "source_anchors": [
+        "axial/features.py",
+        "axial/training.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "运行游标、生产放行和标签评估已具备可独立改进的实际工作流。",
+      "source_anchors": [
+        "axial/training.py",
+        "axial/promotion.py",
+        "axial/reconcile.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "仅依赖 Python 标准库和当前 SQLite 格式，没有核实具体依赖或存储迁移目标。",
+      "source_anchors": [
+        "axial/storage.py",
+        "axial/schema.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "训练和推理复用取数逻辑，独立验算才能发现两端一致的误选。",
+      "source_anchors": [
+        "axial/features.py",
+        "axial/datasets.py",
+        "axial/serving.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "现有运行和工作流说明覆盖单节点用法，未证实需要独立困难级维护材料。",
+      "source_anchors": [
+        "axial/catalog.py",
+        "axial/httpd.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "归一化与训练域共同决定权重复用时的可行性及对外承诺。",
+      "source_anchors": [
+        "axial/normalization.py",
+        "axial/training.py",
+        "axial/prediction.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "发行历史、真实概率、选择缺失及特征来源支持复算发布差异。",
+      "source_anchors": [
+        "axial/features.py",
+        "axial/serving.py",
+        "axial/prediction.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "已验证单节点重启，暂无已有多节点、调度系统或在线迁移材料支持独立困难部署题。",
+      "source_anchors": [
+        "axial/storage.py",
+        "axial/httpd.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "主要候选均属功能、评估、设计或诊断，没有独立的跨资源 Agent 交付证据。",
+      "source_anchors": [
+        "axial/catalog.py",
+        "axial/reconcile.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "signal",
+      "label": "观测",
+      "relations": [
+        "signal.recorded_for.asset"
+      ],
+      "invariants": [
+        "标识内容不可变"
+      ]
+    },
+    {
+      "id": "label",
+      "label": "标签修订",
+      "relations": [
+        "label.applies_to.sample"
+      ],
+      "invariants": [
+        "按水位择一有效版本"
+      ]
+    },
+    {
+      "id": "contract",
+      "label": "特征契约",
+      "relations": [
+        "contract.selects.signal"
+      ],
+      "invariants": [
+        "通道顺序纳入身份"
+      ]
+    },
+    {
+      "id": "dataset",
+      "label": "冻结数据集",
+      "relations": [
+        "dataset.uses.contract"
+      ],
+      "invariants": [
+        "材料化来源随快照保存"
+      ]
+    },
+    {
+      "id": "run",
+      "label": "训练运行",
+      "relations": [
+        "run.references.dataset"
+      ],
+      "invariants": [
+        "游标只增"
+      ]
+    },
+    {
+      "id": "model",
+      "label": "模型制品",
+      "relations": [
+        "model.seals.run"
+      ],
+      "invariants": [
+        "完成状态才能登记"
+      ]
+    },
+    {
+      "id": "release",
+      "label": "发布代",
+      "relations": [
+        "release.points_to.model"
+      ],
+      "invariants": [
+        "通道独立编号"
+      ]
+    },
+    {
+      "id": "batch",
+      "label": "推理批次",
+      "relations": [
+        "batch.pinned_to.release"
+      ],
+      "invariants": [
+        "单次使用同一代"
+      ]
+    },
+    {
+      "id": "review",
+      "label": "评估报告",
+      "relations": [
+        "review.examines.batch"
+      ],
+      "invariants": [
+        "保存实际标签证据"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "run",
+      "states": [
+        "ready",
+        "training",
+        "complete"
+      ],
+      "transitions": [
+        "ready->training",
+        "training->training",
+        "ready->complete",
+        "training->complete"
+      ],
+      "invariants": [
+        "过期游标不能改变状态"
+      ]
+    },
+    {
+      "subject": "release",
+      "states": [
+        "empty",
+        "active",
+        "historical"
+      ],
+      "transitions": [
+        "empty->active",
+        "active->historical"
+      ],
+      "invariants": [
+        "新代指向已登记制品，回退也分配新代"
+      ]
+    },
+    {
+      "subject": "batch",
+      "states": [
+        "unserved",
+        "committed",
+        "rejected"
+      ],
+      "transitions": [
+        "unserved->committed",
+        "unserved->rejected"
+      ],
+      "invariants": [
+        "缺行时整个请求拒绝而无可查询批次"
+      ]
+    },
+    {
+      "subject": "label",
+      "states": [
+        "unseen",
+        "visible",
+        "superseded"
+      ],
+      "transitions": [
+        "unseen->visible",
+        "visible->superseded"
+      ],
+      "invariants": [
+        "随标签复核水位可能见到更新的修订"
+      ]
+    },
+    {
+      "subject": "signal",
+      "states": [
+        "unseen",
+        "eligible",
+        "superseded"
+      ],
+      "transitions": [
+        "unseen->eligible",
+        "eligible->superseded"
+      ],
+      "invariants": [
+        "向量只选择当前条件下从观测、到达及标识排序的首项"
+      ]
+    },
+    {
+      "subject": "model",
+      "states": [
+        "registerable",
+        "registered"
+      ],
+      "transitions": [
+        "registerable->registered",
+        "registered->registered"
+      ],
+      "invariants": [
+        "完成的运行重复登记得到相同制品"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "visible",
+      "occupied_by": [
+        "到达截止"
+      ],
+      "available": true
+    },
+    {
+      "family": "ties",
+      "occupied_by": [
+        "同事件同到达"
+      ],
+      "available": true
+    },
+    {
+      "family": "partial",
+      "occupied_by": [
+        "缺少一个通道"
+      ],
+      "available": true
+    },
+    {
+      "family": "corpus",
+      "occupied_by": [
+        "训练与留出"
+      ],
+      "available": true
+    },
+    {
+      "family": "labels",
+      "occupied_by": [
+        "后到及翻转"
+      ],
+      "available": true
+    },
+    {
+      "family": "stats",
+      "occupied_by": [
+        "拟合及冻结"
+      ],
+      "available": true
+    },
+    {
+      "family": "advance",
+      "occupied_by": [
+        "开始、学习中、完成"
+      ],
+      "available": true
+    },
+    {
+      "family": "holdout",
+      "occupied_by": [
+        "全部梯度结束"
+      ],
+      "available": true
+    },
+    {
+      "family": "model",
+      "occupied_by": [
+        "完成后登记"
+      ],
+      "available": true
+    },
+    {
+      "family": "lane",
+      "occupied_by": [
+        "现行发布代"
+      ],
+      "available": true
+    },
+    {
+      "family": "rollback",
+      "occupied_by": [
+        "旧模型重激活"
+      ],
+      "available": true
+    },
+    {
+      "family": "batch",
+      "occupied_by": [
+        "选定代后评分"
+      ],
+      "available": true
+    },
+    {
+      "family": "margin",
+      "occupied_by": [
+        "原始值到二元判定"
+      ],
+      "available": true
+    },
+    {
+      "family": "loss",
+      "occupied_by": [
+        "标签未到齐"
+      ],
+      "available": true
+    },
+    {
+      "family": "evidence",
+      "occupied_by": [
+        "打开既有结果"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "visible",
+      "anchor": "features.vector",
+      "entry": "POST /api/probe",
+      "distinct_outcome": "通过生产入口观察时点特征，较新观测仍须在知晓水位前到达",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "ties",
+      "anchor": "signals.latest",
+      "entry": "POST /api/probe",
+      "distinct_outcome": "通过生产入口观察并列来源，来源按标识确定且与导入顺序无关",
+      "mechanism": "ranking_reorder"
+    },
+    {
+      "id": "partial",
+      "anchor": "features.vector",
+      "entry": "POST /api/infer",
+      "distinct_outcome": "通过生产入口观察特征完整性，不可评分仍保留已有来源",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "corpus",
+      "anchor": "datasets.freeze",
+      "entry": "POST /api/datasets",
+      "distinct_outcome": "通过生产入口观察时序样本，类别、标签水位与切分共同决定可用行",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "labels",
+      "anchor": "labels.revision",
+      "entry": "POST /api/review",
+      "distinct_outcome": "通过生产入口观察评估标签，标签修订沿独立时间线生效",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "stats",
+      "anchor": "normalization.fit",
+      "entry": "POST /api/train",
+      "distinct_outcome": "通过生产入口观察归一化参数，仅训练区提供中心与尺度",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "advance",
+      "anchor": "training.advance",
+      "entry": "POST /api/advance",
+      "distinct_outcome": "通过生产入口观察训练游标，一次更新只作用于绝对游标的对应行",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "holdout",
+      "anchor": "training.assess",
+      "entry": "POST /api/models",
+      "distinct_outcome": "通过生产入口观察留出证据，只用留出行和模型阈值评价候选",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "model",
+      "anchor": "models.register",
+      "entry": "POST /api/models",
+      "distinct_outcome": "通过生产入口观察模型内容，实际使用的参数及归一化与制品身份一致",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "lane",
+      "anchor": "promotion.publish",
+      "entry": "POST /api/publish",
+      "distinct_outcome": "通过生产入口观察准入通道，低于通道下限或预期代过期不可发布",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "rollback",
+      "anchor": "lanes.lookup",
+      "entry": "POST /api/restore",
+      "distinct_outcome": "通过生产入口观察回退证据，新代重新引用旧权重，历史代仍可追溯",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "batch",
+      "anchor": "serving.infer",
+      "entry": "POST /api/infer",
+      "distinct_outcome": "通过生产入口观察批量推理，同一批模型一致且失败没有部分记录",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "margin",
+      "anchor": "prediction.compute",
+      "entry": "POST /api/infer",
+      "distinct_outcome": "通过生产入口观察模型概率，归一化与阈值均参与每个决策",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "loss",
+      "anchor": "metrics.summarize",
+      "entry": "POST /api/review",
+      "distinct_outcome": "通过生产入口观察复核统计，准确率和损失只针对已知而覆盖看全批",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "evidence",
+      "anchor": "catalog.detail",
+      "entry": "GET / · GET /api/catalog",
+      "distinct_outcome": "通过生产入口观察历史审查，从历史预测直接读记录而非当前状态重评分",
+      "mechanism": "lineage"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "ingest",
+      "description": "修订按新编号追加但重送需要安全",
+      "observable_failure": "冲突前暂存的记录意外生效"
+    },
+    {
+      "workflow_id": "contract",
+      "description": "同一组通道换顺序会改变模型权重含义",
+      "observable_failure": "错误复用产生错位评分"
+    },
+    {
+      "workflow_id": "probe",
+      "description": "较新的事件可能尚未可见",
+      "observable_failure": "训练使用未来才到达的信号"
+    },
+    {
+      "workflow_id": "snapshot",
+      "description": "特征见识时点与标签复核水位彼此独立",
+      "observable_failure": "新的标签改写旧快照"
+    },
+    {
+      "workflow_id": "start",
+      "description": "同一数据集内留出分布不同",
+      "observable_failure": "用留出统计量拟合"
+    },
+    {
+      "workflow_id": "resume",
+      "description": "分次推进须保留行轮转位置",
+      "observable_failure": "重试重复计算梯度"
+    },
+    {
+      "workflow_id": "register",
+      "description": "运行是进程对象，发布需要不可变制品",
+      "observable_failure": "制品拿到尚未完成的状态"
+    },
+    {
+      "workflow_id": "rollout",
+      "description": "训练留出证据与环境准入政策一起确定发布",
+      "observable_failure": "不合格或过期候选覆盖现行"
+    },
+    {
+      "workflow_id": "restore",
+      "description": "恢复参数与恢复原代身份不是同一操作",
+      "observable_failure": "历史评分被误认为新代产物"
+    },
+    {
+      "workflow_id": "serving",
+      "description": "打分时选定发布与每行时点编码必须一致",
+      "observable_failure": "一批记录混合制品或部分写入"
+    },
+    {
+      "workflow_id": "review",
+      "description": "后到或修订标签改变指标和分母",
+      "observable_failure": "用新评分覆盖历史响应或把未知算为负类"
+    },
+    {
+      "workflow_id": "experience",
+      "description": "概览适合找回记录，决策需要具体证据",
+      "observable_failure": "只有摘要无法找出真实模型和特征来源"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "visible-1",
+      "task_type": "功能开发",
+      "capability_family": "visible",
+      "subject": "时点特征",
+      "state": "到达截止",
+      "invariant": "较新观测仍须在知晓水位前到达",
+      "observable": "修订影响集合与历史评分变动",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "extension_seam_id": "visible"
+    },
+    {
+      "id": "visible-2",
+      "task_type": "功能优化",
+      "capability_family": "visible",
+      "subject": "时点特征",
+      "state": "到达截止",
+      "invariant": "较新观测仍须在知晓水位前到达",
+      "observable": "同一调用比较多个知晓水位",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "visible-3",
+      "task_type": "质量保障",
+      "capability_family": "visible",
+      "subject": "时点特征",
+      "state": "到达截止",
+      "invariant": "较新观测仍须在知晓水位前到达",
+      "observable": "双时间全组合独立验算",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "visible-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "visible",
+      "subject": "时点特征",
+      "state": "到达截止",
+      "invariant": "较新观测仍须在知晓水位前到达",
+      "observable": "在线入站滞后与工况变化归因",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "visible-5",
+      "task_type": "技术讨论",
+      "capability_family": "visible",
+      "subject": "时点特征",
+      "state": "到达截止",
+      "invariant": "较新观测仍须在知晓水位前到达",
+      "observable": "离线物化及按请求联结的等价条件",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "ties-1",
+      "task_type": "功能开发",
+      "capability_family": "ties",
+      "subject": "并列来源",
+      "state": "同事件同到达",
+      "invariant": "来源按标识确定且与导入顺序无关",
+      "observable": "追踪同刻多端观测来源",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "axial/signals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/signals.py"
+        ],
+        "functions": [
+          "latest"
+        ]
+      },
+      "extension_seam_id": "ties"
+    },
+    {
+      "id": "ties-2",
+      "task_type": "功能优化",
+      "capability_family": "ties",
+      "subject": "并列来源",
+      "state": "同事件同到达",
+      "invariant": "来源按标识确定且与导入顺序无关",
+      "observable": "按外部批次辨认同刻重送",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "axial/signals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/signals.py"
+        ],
+        "functions": [
+          "latest"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "ties-3",
+      "task_type": "质量保障",
+      "capability_family": "ties",
+      "subject": "并列来源",
+      "state": "同事件同到达",
+      "invariant": "来源按标识确定且与导入顺序无关",
+      "observable": "乱序后的来源稳定性",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "axial/signals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/signals.py"
+        ],
+        "functions": [
+          "latest"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "ties-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "ties",
+      "subject": "并列来源",
+      "state": "同事件同到达",
+      "invariant": "来源按标识确定且与导入顺序无关",
+      "observable": "同一设备并列来源判分翻转定位",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "axial/signals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/signals.py"
+        ],
+        "functions": [
+          "latest"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "ties-5",
+      "task_type": "技术讨论",
+      "capability_family": "ties",
+      "subject": "并列来源",
+      "state": "同事件同到达",
+      "invariant": "来源按标识确定且与导入顺序无关",
+      "observable": "外部来源优先与标识顺序兼容性",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "axial/signals.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/signals.py"
+        ],
+        "functions": [
+          "latest"
+        ]
+      },
+      "workflow_ids": [
+        "probe"
+      ]
+    },
+    {
+      "id": "partial-1",
+      "task_type": "功能开发",
+      "capability_family": "partial",
+      "subject": "特征完整性",
+      "state": "缺少一个通道",
+      "invariant": "不可评分仍保留已有来源",
+      "observable": "设备逐步迁移及兼容编码路线",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "extension_seam_id": "partial"
+    },
+    {
+      "id": "partial-2",
+      "task_type": "功能优化",
+      "capability_family": "partial",
+      "subject": "特征完整性",
+      "state": "缺少一个通道",
+      "invariant": "不可评分仍保留已有来源",
+      "observable": "批量中单行弃权的业务确认",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "partial-3",
+      "task_type": "质量保障",
+      "capability_family": "partial",
+      "subject": "特征完整性",
+      "state": "缺少一个通道",
+      "invariant": "不可评分仍保留已有来源",
+      "observable": "缺一列时无向量且不丢证据",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "partial-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "partial",
+      "subject": "特征完整性",
+      "state": "缺少一个通道",
+      "invariant": "不可评分仍保留已有来源",
+      "observable": "覆盖变化及阈值影响分解",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "partial-5",
+      "task_type": "技术讨论",
+      "capability_family": "partial",
+      "subject": "特征完整性",
+      "state": "缺少一个通道",
+      "invariant": "不可评分仍保留已有来源",
+      "observable": "默认插补与拒绝的发布边界",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "axial/features.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/features.py"
+        ],
+        "functions": [
+          "vector"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "corpus-1",
+      "task_type": "功能开发",
+      "capability_family": "corpus",
+      "subject": "时序样本",
+      "state": "训练与留出",
+      "invariant": "类别、标签水位与切分共同决定可用行",
+      "observable": "生成带设备隔离的滚动验证折",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "axial/datasets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/datasets.py"
+        ],
+        "functions": [
+          "freeze"
+        ]
+      },
+      "extension_seam_id": "corpus"
+    },
+    {
+      "id": "corpus-2",
+      "task_type": "功能优化",
+      "capability_family": "corpus",
+      "subject": "时序样本",
+      "state": "训练与留出",
+      "invariant": "类别、标签水位与切分共同决定可用行",
+      "observable": "冻结前排除原因随标签可见性展示",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "axial/datasets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/datasets.py"
+        ],
+        "functions": [
+          "freeze"
+        ]
+      },
+      "workflow_ids": [
+        "snapshot"
+      ]
+    },
+    {
+      "id": "corpus-3",
+      "task_type": "质量保障",
+      "capability_family": "corpus",
+      "subject": "时序样本",
+      "state": "训练与留出",
+      "invariant": "类别、标签水位与切分共同决定可用行",
+      "observable": "留出行不进入训练统计",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "axial/datasets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/datasets.py"
+        ],
+        "functions": [
+          "freeze"
+        ]
+      },
+      "workflow_ids": [
+        "snapshot"
+      ]
+    },
+    {
+      "id": "corpus-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "corpus",
+      "subject": "时序样本",
+      "state": "训练与留出",
+      "invariant": "类别、标签水位与切分共同决定可用行",
+      "observable": "已知标签只出现在后窗导致的偏差",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "axial/datasets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/datasets.py"
+        ],
+        "functions": [
+          "freeze"
+        ]
+      },
+      "workflow_ids": [
+        "snapshot"
+      ]
+    },
+    {
+      "id": "corpus-5",
+      "task_type": "技术讨论",
+      "capability_family": "corpus",
+      "subject": "时序样本",
+      "state": "训练与留出",
+      "invariant": "类别、标签水位与切分共同决定可用行",
+      "observable": "单快照叠加折与逐折冻结的取舍",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "axial/datasets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/datasets.py"
+        ],
+        "functions": [
+          "freeze"
+        ]
+      },
+      "workflow_ids": [
+        "snapshot"
+      ]
+    },
+    {
+      "id": "labels-1",
+      "task_type": "功能开发",
+      "capability_family": "labels",
+      "subject": "评估标签",
+      "state": "后到及翻转",
+      "invariant": "标签修订沿独立时间线生效",
+      "observable": "为多轮标签校订生成历史支系",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "axial/labels.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/labels.py"
+        ],
+        "functions": [
+          "revision"
+        ]
+      },
+      "extension_seam_id": "labels"
+    },
+    {
+      "id": "labels-2",
+      "task_type": "功能优化",
+      "capability_family": "labels",
+      "subject": "评估标签",
+      "state": "后到及翻转",
+      "invariant": "标签修订沿独立时间线生效",
+      "observable": "推进水位时发布增量复核并保留旧报告",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "axial/labels.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/labels.py"
+        ],
+        "functions": [
+          "revision"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "labels-3",
+      "task_type": "质量保障",
+      "capability_family": "labels",
+      "subject": "评估标签",
+      "state": "后到及翻转",
+      "invariant": "标签修订沿独立时间线生效",
+      "observable": "新标签入选与已知标签翻转同时出现",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "axial/labels.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/labels.py"
+        ],
+        "functions": [
+          "revision"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "labels-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "labels",
+      "subject": "评估标签",
+      "state": "后到及翻转",
+      "invariant": "标签修订沿独立时间线生效",
+      "observable": "漏报变化来自翻标还是发布",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "axial/labels.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/labels.py"
+        ],
+        "functions": [
+          "revision"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "labels-5",
+      "task_type": "技术讨论",
+      "capability_family": "labels",
+      "subject": "评估标签",
+      "state": "后到及翻转",
+      "invariant": "标签修订沿独立时间线生效",
+      "observable": "逐样本变更和修订日志空间取舍",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "axial/labels.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/labels.py"
+        ],
+        "functions": [
+          "revision"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "stats-1",
+      "task_type": "功能开发",
+      "capability_family": "stats",
+      "subject": "归一化参数",
+      "state": "拟合及冻结",
+      "invariant": "仅训练区提供中心与尺度",
+      "observable": "跨版本复核特征统计漂移",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/normalization.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/normalization.py"
+        ],
+        "functions": [
+          "fit"
+        ]
+      },
+      "extension_seam_id": "stats"
+    },
+    {
+      "id": "stats-2",
+      "task_type": "功能优化",
+      "capability_family": "stats",
+      "subject": "归一化参数",
+      "state": "拟合及冻结",
+      "invariant": "仅训练区提供中心与尺度",
+      "observable": "审查统计量时带训练区贡献区间",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/normalization.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/normalization.py"
+        ],
+        "functions": [
+          "fit"
+        ]
+      },
+      "workflow_ids": [
+        "start"
+      ]
+    },
+    {
+      "id": "stats-3",
+      "task_type": "质量保障",
+      "capability_family": "stats",
+      "subject": "归一化参数",
+      "state": "拟合及冻结",
+      "invariant": "仅训练区提供中心与尺度",
+      "observable": "常量及近常量归一化复核",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/normalization.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/normalization.py"
+        ],
+        "functions": [
+          "fit"
+        ]
+      },
+      "workflow_ids": [
+        "start"
+      ]
+    },
+    {
+      "id": "stats-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "stats",
+      "subject": "归一化参数",
+      "state": "拟合及冻结",
+      "invariant": "仅训练区提供中心与尺度",
+      "observable": "概率放大来自尺度还是信号",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/normalization.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/normalization.py"
+        ],
+        "functions": [
+          "fit"
+        ]
+      },
+      "workflow_ids": [
+        "start"
+      ]
+    },
+    {
+      "id": "stats-5",
+      "task_type": "技术讨论",
+      "capability_family": "stats",
+      "subject": "归一化参数",
+      "state": "拟合及冻结",
+      "invariant": "仅训练区提供中心与尺度",
+      "observable": "暖启动变换和冻结统计量的等价界限",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/normalization.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/normalization.py"
+        ],
+        "functions": [
+          "fit"
+        ]
+      },
+      "workflow_ids": [
+        "start"
+      ]
+    },
+    {
+      "id": "advance-1",
+      "task_type": "功能开发",
+      "capability_family": "advance",
+      "subject": "训练游标",
+      "state": "开始、学习中、完成",
+      "invariant": "一次更新只作用于绝对游标的对应行",
+      "observable": "导出可另机核验的已执行梯度片段",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "extension_seam_id": "advance"
+    },
+    {
+      "id": "advance-2",
+      "task_type": "功能优化",
+      "capability_family": "advance",
+      "subject": "训练游标",
+      "state": "开始、学习中、完成",
+      "invariant": "一次更新只作用于绝对游标的对应行",
+      "observable": "同一数据下延长或分叉续训计划",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "workflow_ids": [
+        "resume"
+      ]
+    },
+    {
+      "id": "advance-3",
+      "task_type": "质量保障",
+      "capability_family": "advance",
+      "subject": "训练游标",
+      "state": "开始、学习中、完成",
+      "invariant": "一次更新只作用于绝对游标的对应行",
+      "observable": "断点临界步与忽略重复请求的核查",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "workflow_ids": [
+        "resume"
+      ]
+    },
+    {
+      "id": "advance-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "advance",
+      "subject": "训练游标",
+      "state": "开始、学习中、完成",
+      "invariant": "一次更新只作用于绝对游标的对应行",
+      "observable": "推断持久游标为何落后请求数",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "workflow_ids": [
+        "resume"
+      ]
+    },
+    {
+      "id": "advance-5",
+      "task_type": "技术讨论",
+      "capability_family": "advance",
+      "subject": "训练游标",
+      "state": "开始、学习中、完成",
+      "invariant": "一次更新只作用于绝对游标的对应行",
+      "observable": "面向长训练的游标恢复边界",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "advance"
+        ]
+      },
+      "workflow_ids": [
+        "resume"
+      ]
+    },
+    {
+      "id": "holdout-1",
+      "task_type": "功能开发",
+      "capability_family": "holdout",
+      "subject": "留出证据",
+      "state": "全部梯度结束",
+      "invariant": "只用留出行和模型阈值评价候选",
+      "observable": "跨契约共同样本的审核试算",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "assess"
+        ]
+      },
+      "extension_seam_id": "holdout"
+    },
+    {
+      "id": "holdout-2",
+      "task_type": "功能优化",
+      "capability_family": "holdout",
+      "subject": "留出证据",
+      "state": "全部梯度结束",
+      "invariant": "只用留出行和模型阈值评价候选",
+      "observable": "成对留出覆盖和质量放行",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "assess"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "holdout-3",
+      "task_type": "质量保障",
+      "capability_family": "holdout",
+      "subject": "留出证据",
+      "state": "全部梯度结束",
+      "invariant": "只用留出行和模型阈值评价候选",
+      "observable": "相同准确率下正负错误布局核对",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "assess"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "holdout-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "holdout",
+      "subject": "留出证据",
+      "state": "全部梯度结束",
+      "invariant": "只用留出行和模型阈值评价候选",
+      "observable": "全量分母与配对分母导致的候选差异",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "assess"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "holdout-5",
+      "task_type": "技术讨论",
+      "capability_family": "holdout",
+      "subject": "留出证据",
+      "state": "全部梯度结束",
+      "invariant": "只用留出行和模型阈值评价候选",
+      "observable": "留出阈值调试的独立验证预算",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/training.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/training.py"
+        ],
+        "functions": [
+          "assess"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "model-1",
+      "task_type": "功能开发",
+      "capability_family": "model",
+      "subject": "模型内容",
+      "state": "完成后登记",
+      "invariant": "实际使用的参数及归一化与制品身份一致",
+      "observable": "跨服务传递带归一化的可执行制品",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "axial/models.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/models.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "extension_seam_id": "model"
+    },
+    {
+      "id": "model-2",
+      "task_type": "功能优化",
+      "capability_family": "model",
+      "subject": "模型内容",
+      "state": "完成后登记",
+      "invariant": "实际使用的参数及归一化与制品身份一致",
+      "observable": "制品登记时区分冲突的等价训练结果",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "axial/models.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/models.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "model-3",
+      "task_type": "质量保障",
+      "capability_family": "model",
+      "subject": "模型内容",
+      "state": "完成后登记",
+      "invariant": "实际使用的参数及归一化与制品身份一致",
+      "observable": "防止模型重新登记取到新运行参数",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "axial/models.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/models.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "model-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "model",
+      "subject": "模型内容",
+      "state": "完成后登记",
+      "invariant": "实际使用的参数及归一化与制品身份一致",
+      "observable": "同一权重但制品不同的原因",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "axial/models.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/models.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "model-5",
+      "task_type": "技术讨论",
+      "capability_family": "model",
+      "subject": "模型内容",
+      "state": "完成后登记",
+      "invariant": "实际使用的参数及归一化与制品身份一致",
+      "observable": "权重身份与训练血缘是否应分离",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "axial/models.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/models.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "lane-1",
+      "task_type": "功能开发",
+      "capability_family": "lane",
+      "subject": "准入通道",
+      "state": "现行发布代",
+      "invariant": "低于通道下限或预期代过期不可发布",
+      "observable": "独立设备组发布策略及回退控制",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "axial/promotion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/promotion.py"
+        ],
+        "functions": [
+          "publish"
+        ]
+      },
+      "extension_seam_id": "lane"
+    },
+    {
+      "id": "lane-2",
+      "task_type": "功能优化",
+      "capability_family": "lane",
+      "subject": "准入通道",
+      "state": "现行发布代",
+      "invariant": "低于通道下限或预期代过期不可发布",
+      "observable": "给候选核定阶段性准入门槛",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "axial/promotion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/promotion.py"
+        ],
+        "functions": [
+          "publish"
+        ]
+      },
+      "workflow_ids": [
+        "rollout"
+      ]
+    },
+    {
+      "id": "lane-3",
+      "task_type": "质量保障",
+      "capability_family": "lane",
+      "subject": "准入通道",
+      "state": "现行发布代",
+      "invariant": "低于通道下限或预期代过期不可发布",
+      "observable": "并发发布及超期预期代核对",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "axial/promotion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/promotion.py"
+        ],
+        "functions": [
+          "publish"
+        ]
+      },
+      "workflow_ids": [
+        "rollout"
+      ]
+    },
+    {
+      "id": "lane-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "lane",
+      "subject": "准入通道",
+      "state": "现行发布代",
+      "invariant": "低于通道下限或预期代过期不可发布",
+      "observable": "弱候选可在验证通道发布原因",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "axial/promotion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/promotion.py"
+        ],
+        "functions": [
+          "publish"
+        ]
+      },
+      "workflow_ids": [
+        "rollout"
+      ]
+    },
+    {
+      "id": "lane-5",
+      "task_type": "技术讨论",
+      "capability_family": "lane",
+      "subject": "准入通道",
+      "state": "现行发布代",
+      "invariant": "低于通道下限或预期代过期不可发布",
+      "observable": "发布世代对跨进程请求钉扎承诺",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "axial/promotion.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/promotion.py"
+        ],
+        "functions": [
+          "publish"
+        ]
+      },
+      "workflow_ids": [
+        "rollout"
+      ]
+    },
+    {
+      "id": "rollback-1",
+      "task_type": "功能开发",
+      "capability_family": "rollback",
+      "subject": "回退证据",
+      "state": "旧模型重激活",
+      "invariant": "新代重新引用旧权重，历史代仍可追溯",
+      "observable": "回退前回放实际推理影响",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "axial/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/lanes.py"
+        ],
+        "functions": [
+          "lookup"
+        ]
+      },
+      "extension_seam_id": "rollback"
+    },
+    {
+      "id": "rollback-2",
+      "task_type": "功能优化",
+      "capability_family": "rollback",
+      "subject": "回退证据",
+      "state": "旧模型重激活",
+      "invariant": "新代重新引用旧权重，历史代仍可追溯",
+      "observable": "回退界面基于证据选择目标代",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "axial/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/lanes.py"
+        ],
+        "functions": [
+          "lookup"
+        ]
+      },
+      "workflow_ids": [
+        "restore"
+      ]
+    },
+    {
+      "id": "rollback-3",
+      "task_type": "质量保障",
+      "capability_family": "rollback",
+      "subject": "回退证据",
+      "state": "旧模型重激活",
+      "invariant": "新代重新引用旧权重，历史代仍可追溯",
+      "observable": "回退后相同参数不同发布代识别",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "axial/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/lanes.py"
+        ],
+        "functions": [
+          "lookup"
+        ]
+      },
+      "workflow_ids": [
+        "restore"
+      ]
+    },
+    {
+      "id": "rollback-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "rollback",
+      "subject": "回退证据",
+      "state": "旧模型重激活",
+      "invariant": "新代重新引用旧权重，历史代仍可追溯",
+      "observable": "辨别旧模型重新发布与历史评分",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "axial/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/lanes.py"
+        ],
+        "functions": [
+          "lookup"
+        ]
+      },
+      "workflow_ids": [
+        "restore"
+      ]
+    },
+    {
+      "id": "rollback-5",
+      "task_type": "技术讨论",
+      "capability_family": "rollback",
+      "subject": "回退证据",
+      "state": "旧模型重激活",
+      "invariant": "新代重新引用旧权重，历史代仍可追溯",
+      "observable": "重放是否绑定发布代或模型身份",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "axial/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/lanes.py"
+        ],
+        "functions": [
+          "lookup"
+        ]
+      },
+      "workflow_ids": [
+        "restore"
+      ]
+    },
+    {
+      "id": "batch-1",
+      "task_type": "功能开发",
+      "capability_family": "batch",
+      "subject": "批量推理",
+      "state": "选定代后评分",
+      "invariant": "同一批模型一致且失败没有部分记录",
+      "observable": "带期限的在线请求微批整理",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "axial/serving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/serving.py"
+        ],
+        "functions": [
+          "infer"
+        ]
+      },
+      "extension_seam_id": "batch"
+    },
+    {
+      "id": "batch-2",
+      "task_type": "功能优化",
+      "capability_family": "batch",
+      "subject": "批量推理",
+      "state": "选定代后评分",
+      "invariant": "同一批模型一致且失败没有部分记录",
+      "observable": "分批重试时保留已发评分语义",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "axial/serving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/serving.py"
+        ],
+        "functions": [
+          "infer"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "batch-3",
+      "task_type": "质量保障",
+      "capability_family": "batch",
+      "subject": "批量推理",
+      "state": "选定代后评分",
+      "invariant": "同一批模型一致且失败没有部分记录",
+      "observable": "批顺序及拒绝不提交复核",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "axial/serving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/serving.py"
+        ],
+        "functions": [
+          "infer"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "batch-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "batch",
+      "subject": "批量推理",
+      "state": "选定代后评分",
+      "invariant": "同一批模型一致且失败没有部分记录",
+      "observable": "某条缺值使全批量骤降定位",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "axial/serving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/serving.py"
+        ],
+        "functions": [
+          "infer"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "batch-5",
+      "task_type": "技术讨论",
+      "capability_family": "batch",
+      "subject": "批量推理",
+      "state": "选定代后评分",
+      "invariant": "同一批模型一致且失败没有部分记录",
+      "observable": "拼批后代际和延迟界限",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "axial/serving.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/serving.py"
+        ],
+        "functions": [
+          "infer"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "margin-1",
+      "task_type": "功能开发",
+      "capability_family": "margin",
+      "subject": "模型概率",
+      "state": "原始值到二元判定",
+      "invariant": "归一化与阈值均参与每个决策",
+      "observable": "以原概率计算候选阈值的可行区域",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/prediction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/prediction.py"
+        ],
+        "functions": [
+          "compute"
+        ]
+      },
+      "extension_seam_id": "margin"
+    },
+    {
+      "id": "margin-2",
+      "task_type": "功能优化",
+      "capability_family": "margin",
+      "subject": "模型概率",
+      "state": "原始值到二元判定",
+      "invariant": "归一化与阈值均参与每个决策",
+      "observable": "单次评分增加可核验阈值解释",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/prediction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/prediction.py"
+        ],
+        "functions": [
+          "compute"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "margin-3",
+      "task_type": "质量保障",
+      "capability_family": "margin",
+      "subject": "模型概率",
+      "state": "原始值到二元判定",
+      "invariant": "归一化与阈值均参与每个决策",
+      "observable": "概率恰等阈值与极端分数等价检查",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/prediction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/prediction.py"
+        ],
+        "functions": [
+          "compute"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "margin-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "margin",
+      "subject": "模型概率",
+      "state": "原始值到二元判定",
+      "invariant": "归一化与阈值均参与每个决策",
+      "observable": "决策翻转拆成阈值与概率两因子",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/prediction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/prediction.py"
+        ],
+        "functions": [
+          "compute"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "margin-5",
+      "task_type": "技术讨论",
+      "capability_family": "margin",
+      "subject": "模型概率",
+      "state": "原始值到二元判定",
+      "invariant": "归一化与阈值均参与每个决策",
+      "observable": "可容忍误差如何与决策边界耦合",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "axial/prediction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/prediction.py"
+        ],
+        "functions": [
+          "compute"
+        ]
+      },
+      "workflow_ids": [
+        "serving"
+      ]
+    },
+    {
+      "id": "loss-1",
+      "task_type": "功能开发",
+      "capability_family": "loss",
+      "subject": "复核统计",
+      "state": "标签未到齐",
+      "invariant": "准确率和损失只针对已知而覆盖看全批",
+      "observable": "追踪多模型在同分布上的误判成本",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "axial/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/metrics.py"
+        ],
+        "functions": [
+          "summarize"
+        ]
+      },
+      "extension_seam_id": "loss"
+    },
+    {
+      "id": "loss-2",
+      "task_type": "功能优化",
+      "capability_family": "loss",
+      "subject": "复核统计",
+      "state": "标签未到齐",
+      "invariant": "准确率和损失只针对已知而覆盖看全批",
+      "observable": "输出可逐层复核的评估覆盖状态",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "axial/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/metrics.py"
+        ],
+        "functions": [
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "loss-3",
+      "task_type": "质量保障",
+      "capability_family": "loss",
+      "subject": "复核统计",
+      "state": "标签未到齐",
+      "invariant": "准确率和损失只针对已知而覆盖看全批",
+      "observable": "标签全缺、阈值饱和和覆盖核查",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "axial/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/metrics.py"
+        ],
+        "functions": [
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "loss-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "loss",
+      "subject": "复核统计",
+      "state": "标签未到齐",
+      "invariant": "准确率和损失只针对已知而覆盖看全批",
+      "observable": "误判成本及对数损失不一致原因",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "axial/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/metrics.py"
+        ],
+        "functions": [
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "loss-5",
+      "task_type": "技术讨论",
+      "capability_family": "loss",
+      "subject": "复核统计",
+      "state": "标签未到齐",
+      "invariant": "准确率和损失只针对已知而覆盖看全批",
+      "observable": "渐进结论可承诺的覆盖下界",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "axial/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/metrics.py"
+        ],
+        "functions": [
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "review"
+      ]
+    },
+    {
+      "id": "evidence-1",
+      "task_type": "功能开发",
+      "capability_family": "evidence",
+      "subject": "历史审查",
+      "state": "打开既有结果",
+      "invariant": "从历史预测直接读记录而非当前状态重评分",
+      "observable": "跨批证据可移交归档",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/catalog.py"
+        ],
+        "functions": [
+          "detail"
+        ]
+      },
+      "extension_seam_id": "evidence"
+    },
+    {
+      "id": "evidence-2",
+      "task_type": "功能优化",
+      "capability_family": "evidence",
+      "subject": "历史审查",
+      "state": "打开既有结果",
+      "invariant": "从历史预测直接读记录而非当前状态重评分",
+      "observable": "把摘要导航到原始参考版本的证据",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/catalog.py"
+        ],
+        "functions": [
+          "detail"
+        ]
+      },
+      "workflow_ids": [
+        "experience"
+      ]
+    },
+    {
+      "id": "evidence-3",
+      "task_type": "质量保障",
+      "capability_family": "evidence",
+      "subject": "历史审查",
+      "state": "打开既有结果",
+      "invariant": "从历史预测直接读记录而非当前状态重评分",
+      "observable": "导出包含历史来源及版本",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/catalog.py"
+        ],
+        "functions": [
+          "detail"
+        ]
+      },
+      "workflow_ids": [
+        "experience"
+      ]
+    },
+    {
+      "id": "evidence-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "evidence",
+      "subject": "历史审查",
+      "state": "打开既有结果",
+      "invariant": "从历史预测直接读记录而非当前状态重评分",
+      "observable": "从原评分倒查合适的训练批次",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/catalog.py"
+        ],
+        "functions": [
+          "detail"
+        ]
+      },
+      "workflow_ids": [
+        "experience"
+      ]
+    },
+    {
+      "id": "evidence-5",
+      "task_type": "技术讨论",
+      "capability_family": "evidence",
+      "subject": "历史审查",
+      "state": "打开既有结果",
+      "invariant": "从历史预测直接读记录而非当前状态重评分",
+      "observable": "内联来源与外部引用的可恢复边界",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "axial/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "axial/catalog.py"
+        ],
+        "functions": [
+          "detail"
+        ]
+      },
+      "workflow_ids": [
+        "experience"
+      ]
+    }
+  ]
+}

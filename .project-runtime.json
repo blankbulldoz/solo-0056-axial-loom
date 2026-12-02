@@ -1,0 +1,63 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q axial examples",
+  "run_command": "python3 -m axial --port 8756",
+  "workflow_checks": [
+    {
+      "workflow_id": "ingest",
+      "command": "python3 -m examples.walkthrough ingest"
+    },
+    {
+      "workflow_id": "contract",
+      "command": "python3 -m examples.walkthrough contract"
+    },
+    {
+      "workflow_id": "probe",
+      "command": "python3 -m examples.walkthrough probe"
+    },
+    {
+      "workflow_id": "snapshot",
+      "command": "python3 -m examples.walkthrough snapshot"
+    },
+    {
+      "workflow_id": "start",
+      "command": "python3 -m examples.walkthrough start"
+    },
+    {
+      "workflow_id": "resume",
+      "command": "python3 -m examples.walkthrough resume"
+    },
+    {
+      "workflow_id": "register",
+      "command": "python3 -m examples.walkthrough register"
+    },
+    {
+      "workflow_id": "rollout",
+      "command": "python3 -m examples.walkthrough rollout"
+    },
+    {
+      "workflow_id": "restore",
+      "command": "python3 -m examples.walkthrough restore"
+    },
+    {
+      "workflow_id": "serving",
+      "command": "python3 -m examples.walkthrough serving"
+    },
+    {
+      "workflow_id": "review",
+      "command": "python3 -m examples.walkthrough review"
+    },
+    {
+      "workflow_id": "experience",
+      "command": "python3 -m examples.walkthrough experience"
+    }
+  ]
+}

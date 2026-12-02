@@ -1,0 +1,343 @@
+{
+  "name": "轴谱",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "transport",
+      "name": "解析服务请求、派发事务与回送结构化结果",
+      "responsibility": "解析服务请求、派发事务与回送结构化结果",
+      "files": [
+        "axial/api.py",
+        "axial/httpd.py",
+        "axial/wire.py",
+        "axial/faults.py"
+      ]
+    },
+    {
+      "id": "persistence",
+      "name": "提供事务、一致读视图以及内容身份",
+      "responsibility": "提供事务、一致读视图以及内容身份",
+      "files": [
+        "axial/schema.py",
+        "axial/storage.py",
+        "axial/artifacts.py"
+      ]
+    },
+    {
+      "id": "journal",
+      "name": "接收带双时间的设备观测和标签修订",
+      "responsibility": "接收带双时间的设备观测和标签修订",
+      "files": [
+        "axial/signals.py",
+        "axial/labels.py"
+      ]
+    },
+    {
+      "id": "encoding",
+      "name": "固定通道解释和时点观测选择",
+      "responsibility": "固定通道解释和时点观测选择",
+      "files": [
+        "axial/contracts.py",
+        "axial/samples.py",
+        "axial/features.py"
+      ]
+    },
+    {
+      "id": "corpus",
+      "name": "拥有冻结训练行的来源和切分",
+      "responsibility": "拥有冻结训练行的来源和切分",
+      "files": [
+        "axial/datasets.py"
+      ]
+    },
+    {
+      "id": "optimizer",
+      "name": "拥有归一化、梯度、训练游标和留出结果",
+      "responsibility": "拥有归一化、梯度、训练游标和留出结果",
+      "files": [
+        "axial/normalization.py",
+        "axial/logistic.py",
+        "axial/training.py"
+      ]
+    },
+    {
+      "id": "score",
+      "name": "从固定模型编码计算概率并汇总二元指标",
+      "responsibility": "从固定模型编码计算概率并汇总二元指标",
+      "files": [
+        "axial/prediction.py",
+        "axial/metrics.py"
+      ]
+    },
+    {
+      "id": "activation",
+      "name": "拥有模型制品和通道发布代历史",
+      "responsibility": "拥有模型制品和通道发布代历史",
+      "files": [
+        "axial/models.py",
+        "axial/lanes.py",
+        "axial/promotion.py"
+      ]
+    },
+    {
+      "id": "operations",
+      "name": "固定推理批次证据并在独立标签水位复核",
+      "responsibility": "固定推理批次证据并在独立标签水位复核",
+      "files": [
+        "axial/serving.py",
+        "axial/reconcile.py",
+        "axial/catalog.py"
+      ]
+    },
+    {
+      "id": "workbench",
+      "name": "操作阶段、示例输入、证据浏览和导出",
+      "responsibility": "操作阶段、示例输入、证据浏览和导出",
+      "files": [
+        "axial/demo_data.py",
+        "axial/web/index.html",
+        "axial/web/app.js",
+        "axial/web/forms.js",
+        "axial/web/views.js",
+        "axial/web/style.css"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "ingest",
+      "name": "写入观测与标签修订",
+      "entry": "POST /api/signals · POST /api/labels",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "journal"
+      ],
+      "steps": [
+        "POST /api/signals · POST /api/labels",
+        "核对结果：同编号同值可重送"
+      ],
+      "success": "同编号同值可重送",
+      "failure": "内容冲突整批拒绝",
+      "verification": "python3 -m examples.walkthrough ingest"
+    },
+    {
+      "id": "contract",
+      "name": "登记有序特征契约",
+      "entry": "POST /api/contracts",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "encoding"
+      ],
+      "steps": [
+        "POST /api/contracts",
+        "核对结果：顺序参与身份"
+      ],
+      "success": "顺序参与身份",
+      "failure": "重复通道被拒绝",
+      "verification": "python3 -m examples.walkthrough contract"
+    },
+    {
+      "id": "probe",
+      "name": "按知晓时点探查向量",
+      "entry": "POST /api/probe",
+      "module_ids": [
+        "transport",
+        "journal",
+        "persistence",
+        "encoding"
+      ],
+      "steps": [
+        "POST /api/probe",
+        "核对结果：选择按当时已知的来源"
+      ],
+      "success": "选择按当时已知的来源",
+      "failure": "缺通道返回证据和缺失列",
+      "verification": "python3 -m examples.walkthrough probe"
+    },
+    {
+      "id": "snapshot",
+      "name": "冻结训练及留出样本",
+      "entry": "POST /api/datasets",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "journal",
+        "encoding",
+        "corpus"
+      ],
+      "steps": [
+        "POST /api/datasets",
+        "核对结果：固定分区、事件、标签修订"
+      ],
+      "success": "固定分区、事件、标签修订",
+      "failure": "训练类别或留出样本不足",
+      "verification": "python3 -m examples.walkthrough snapshot"
+    },
+    {
+      "id": "start",
+      "name": "建立可推进的训练计划",
+      "entry": "POST /api/train",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "corpus",
+        "optimizer"
+      ],
+      "steps": [
+        "POST /api/train",
+        "核对结果：用训练区拟合中心尺度"
+      ],
+      "success": "用训练区拟合中心尺度",
+      "failure": "未训练计划无法登记",
+      "verification": "python3 -m examples.walkthrough start"
+    },
+    {
+      "id": "resume",
+      "name": "断点重启后推进训练",
+      "entry": "POST /api/advance",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "corpus",
+        "optimizer",
+        "score"
+      ],
+      "steps": [
+        "POST /api/advance",
+        "核对结果：同一游标接续和整段训练结果一致"
+      ],
+      "success": "同一游标接续和整段训练结果一致",
+      "failure": "过期写游标被拒绝",
+      "verification": "python3 -m examples.walkthrough resume"
+    },
+    {
+      "id": "register",
+      "name": "登记版本化模型",
+      "entry": "POST /api/models",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "optimizer",
+        "activation"
+      ],
+      "steps": [
+        "POST /api/models",
+        "核对结果：封存模型与评估"
+      ],
+      "success": "封存模型与评估",
+      "failure": "未知运行返回失败",
+      "verification": "python3 -m examples.walkthrough register"
+    },
+    {
+      "id": "rollout",
+      "name": "审核并发布到推理通道",
+      "entry": "POST /api/publish",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "optimizer",
+        "activation"
+      ],
+      "steps": [
+        "POST /api/publish",
+        "核对结果：各通道独立代际"
+      ],
+      "success": "各通道独立代际",
+      "failure": "评估不合格或代已过期均被拒绝",
+      "verification": "python3 -m examples.walkthrough rollout"
+    },
+    {
+      "id": "restore",
+      "name": "回退到同通道历史并延续发布代",
+      "entry": "POST /api/restore",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "activation",
+        "operations"
+      ],
+      "steps": [
+        "POST /api/restore",
+        "核对结果：创建新发布代且原评分身份保留"
+      ],
+      "success": "创建新发布代且原评分身份保留",
+      "failure": "未知代报错",
+      "verification": "python3 -m examples.walkthrough restore"
+    },
+    {
+      "id": "serving",
+      "name": "使用在任模型发出评分",
+      "entry": "POST /api/infer",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "encoding",
+        "activation",
+        "score",
+        "operations"
+      ],
+      "steps": [
+        "POST /api/infer",
+        "核对结果：返回同一发布代下按序评分"
+      ],
+      "success": "返回同一发布代下按序评分",
+      "failure": "任一行缺值时拒绝整批",
+      "verification": "python3 -m examples.walkthrough serving"
+    },
+    {
+      "id": "review",
+      "name": "按标签水位复核已发评分",
+      "entry": "POST /api/review",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "journal",
+        "score",
+        "operations"
+      ],
+      "steps": [
+        "POST /api/review",
+        "核对结果：独立保留预测及实际复核所选标签"
+      ],
+      "success": "独立保留预测及实际复核所选标签",
+      "failure": "无标签时统计为空且覆盖为零",
+      "verification": "python3 -m examples.walkthrough review"
+    },
+    {
+      "id": "experience",
+      "name": "在 Web 工作台浏览和下载证据",
+      "entry": "GET / · GET /api/catalog",
+      "module_ids": [
+        "workbench",
+        "transport",
+        "operations",
+        "persistence"
+      ],
+      "steps": [
+        "GET / · GET /api/catalog",
+        "核对结果：服务界面和演示输入可用"
+      ],
+      "success": "服务界面和演示输入可用",
+      "failure": "未知入口返回失败",
+      "verification": "python3 -m examples.walkthrough experience"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "time_semantics",
+      "versioning_audit",
+      "lineage",
+      "state_machine",
+      "concurrency",
+      "idempotency",
+      "batch_transaction",
+      "policy_rules",
+      "snapshot_consistency",
+      "recovery_rollback",
+      "error_propagation",
+      "capacity"
+    ]
+  }
+}
