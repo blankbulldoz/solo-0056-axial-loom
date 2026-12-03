@@ -1,0 +1,11 @@
+request_id,scenario,long_scoreable,short_scoreable,p_long_artifact,p_short_artifact,decision_long_t0.5,decision_long_t0.6,decision_short_t0.5,decision_short_t0.6
+R01,short-missing-band,True,False,0.537868634533,,1,0,,
+R02,short-missing-knowledge-lag,True,False,0.079635350936,,0,0,,
+R03,common-stable-negative,True,True,0.12477038866,0.148782475831,0,0,0,0
+R04,common-stable-negative-2,True,True,0.300096933404,0.354297028,0,0,0,0
+R05,threshold-only-flip,True,True,0.518753148285,0.590744907572,1,0,1,0
+R06,interaction-cross,True,True,0.537868634533,0.618147433947,1,0,1,1
+R07,model-switch-adds-alert,True,True,0.442197853952,0.511155422955,0,0,1,0
+R08,common-stable-positive,True,True,0.845659297165,0.894313384443,1,1,1,1
+R09,common-stable-positive-2,True,True,0.952308455398,0.970633319136,1,1,1,1
+R10,interaction-cross-2,True,True,0.575713181272,0.670618986337,1,0,1,1

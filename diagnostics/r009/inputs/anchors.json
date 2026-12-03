@@ -1,0 +1,77 @@
+{
+  "description": "R009 诊断在演示主轴数据（axial.demo_data.inputs）之外追加的确定性锚定输入。分两组：(1) extra_training_samples 及其信号/标签：3 条训练区样本，其 vibration 最新可见观测位于 W4 覆盖但 W2 丢弃的 [tick-4,tick-2) 带状区间，使短契约冻结集排除这些行、两个制品成为真正不同的训练产物；(2) manifest_signals/manifest_labels：固定清单 R01-R10 所需的场景观测与标签修订。清单场景信号统一使用 m-rXX- 前缀，避免与演示 r{index}-{channel} 编号混淆。所有时间为非负整数刻度，available>=observed/tick。",
+  "extra_training_samples": [
+    {"asset": "spindle-3", "tick": 115},
+    {"asset": "spindle-1", "tick": 105},
+    {"asset": "spindle-2", "tick": 125}
+  ],
+  "anchor_signals": [
+    {"id": "e1-vib-band", "asset": "spindle-3", "channel": "vibration", "observed": 112, "available": 113, "value": 8.5},
+    {"id": "e1-temp", "asset": "spindle-3", "channel": "temperature", "observed": 113, "available": 114, "value": 46.0},
+    {"id": "e1-rpm", "asset": "spindle-3", "channel": "rpm", "observed": 113, "available": 114, "value": 1400},
+    {"id": "e2-vib-band", "asset": "spindle-1", "channel": "vibration", "observed": 102, "available": 103, "value": 2.6},
+    {"id": "e2-temp", "asset": "spindle-1", "channel": "temperature", "observed": 103, "available": 104, "value": 36.5},
+    {"id": "e2-rpm", "asset": "spindle-1", "channel": "rpm", "observed": 103, "available": 104, "value": 1400},
+    {"id": "e3-vib-band", "asset": "spindle-2", "channel": "vibration", "observed": 122, "available": 123, "value": 9.2},
+    {"id": "e3-temp", "asset": "spindle-2", "channel": "temperature", "observed": 123, "available": 124, "value": 47.5},
+    {"id": "e3-rpm", "asset": "spindle-2", "channel": "rpm", "observed": 123, "available": 124, "value": 1400},
+
+    {"id": "m-r01-vib-band", "asset": "spindle-2", "channel": "vibration", "observed": 227, "available": 228, "value": 5.2},
+    {"id": "m-r01-temp", "asset": "spindle-2", "channel": "temperature", "observed": 228, "available": 229, "value": 41.0},
+    {"id": "m-r01-rpm", "asset": "spindle-2", "channel": "rpm", "observed": 228, "available": 229, "value": 1400},
+
+    {"id": "m-r02-vib-old", "asset": "spindle-1", "channel": "vibration", "observed": 237, "available": 238, "value": 3.1},
+    {"id": "m-r02-vib-new", "asset": "spindle-1", "channel": "vibration", "observed": 239, "available": 240, "value": 9.4},
+    {"id": "m-r02-temp", "asset": "spindle-1", "channel": "temperature", "observed": 238, "available": 239, "value": 37.5},
+    {"id": "m-r02-rpm", "asset": "spindle-1", "channel": "rpm", "observed": 238, "available": 239, "value": 1400},
+
+    {"id": "m-r03-vibration", "asset": "spindle-3", "channel": "vibration", "observed": 248, "available": 249, "value": 3.6},
+    {"id": "m-r03-temperature", "asset": "spindle-3", "channel": "temperature", "observed": 248, "available": 249, "value": 38.0},
+    {"id": "m-r03-rpm", "asset": "spindle-3", "channel": "rpm", "observed": 248, "available": 249, "value": 1400},
+
+    {"id": "m-r04-vibration", "asset": "spindle-1", "channel": "vibration", "observed": 258, "available": 259, "value": 4.2},
+    {"id": "m-r04-temperature", "asset": "spindle-1", "channel": "temperature", "observed": 258, "available": 259, "value": 40.0},
+    {"id": "m-r04-rpm", "asset": "spindle-1", "channel": "rpm", "observed": 258, "available": 259, "value": 1400},
+
+    {"id": "m-r05-vibration", "asset": "spindle-2", "channel": "vibration", "observed": 268, "available": 269, "value": 4.8},
+    {"id": "m-r05-temperature", "asset": "spindle-2", "channel": "temperature", "observed": 268, "available": 269, "value": 41.5},
+    {"id": "m-r05-rpm", "asset": "spindle-2", "channel": "rpm", "observed": 268, "available": 269, "value": 1400},
+
+    {"id": "m-r06-vibration", "asset": "spindle-3", "channel": "vibration", "observed": 278, "available": 279, "value": 5.2},
+    {"id": "m-r06-temperature", "asset": "spindle-3", "channel": "temperature", "observed": 278, "available": 279, "value": 41.0},
+    {"id": "m-r06-rpm", "asset": "spindle-3", "channel": "rpm", "observed": 278, "available": 279, "value": 1400},
+
+    {"id": "m-r07-vibration", "asset": "spindle-1", "channel": "vibration", "observed": 288, "available": 289, "value": 4.6},
+    {"id": "m-r07-temperature", "asset": "spindle-1", "channel": "temperature", "observed": 288, "available": 289, "value": 41.0},
+    {"id": "m-r07-rpm", "asset": "spindle-1", "channel": "rpm", "observed": 288, "available": 289, "value": 1400},
+
+    {"id": "m-r08-vibration", "asset": "spindle-2", "channel": "vibration", "observed": 298, "available": 299, "value": 6.5},
+    {"id": "m-r08-temperature", "asset": "spindle-2", "channel": "temperature", "observed": 298, "available": 299, "value": 43.0},
+    {"id": "m-r08-rpm", "asset": "spindle-2", "channel": "rpm", "observed": 298, "available": 299, "value": 1400},
+
+    {"id": "m-r09-vibration", "asset": "spindle-3", "channel": "vibration", "observed": 308, "available": 309, "value": 7.4},
+    {"id": "m-r09-temperature", "asset": "spindle-3", "channel": "temperature", "observed": 308, "available": 309, "value": 45.0},
+    {"id": "m-r09-rpm", "asset": "spindle-3", "channel": "rpm", "observed": 308, "available": 309, "value": 1400},
+
+    {"id": "m-r10-vibration", "asset": "spindle-1", "channel": "vibration", "observed": 318, "available": 319, "value": 6.0},
+    {"id": "m-r10-temperature", "asset": "spindle-1", "channel": "temperature", "observed": 318, "available": 319, "value": 40.0},
+    {"id": "m-r10-rpm", "asset": "spindle-1", "channel": "rpm", "observed": 318, "available": 319, "value": 1400}
+  ],
+  "anchor_labels": [
+    {"id": "tag-e1", "asset": "spindle-3", "tick": 115, "available": 118, "value": 1},
+    {"id": "tag-e2", "asset": "spindle-1", "tick": 105, "available": 108, "value": 0},
+    {"id": "tag-e3", "asset": "spindle-2", "tick": 125, "available": 128, "value": 1},
+
+    {"id": "tag-r01", "asset": "spindle-2", "tick": 230, "available": 233, "value": 1},
+    {"id": "tag-r02", "asset": "spindle-1", "tick": 240, "available": 243, "value": 0},
+    {"id": "tag-r03", "asset": "spindle-3", "tick": 250, "available": 253, "value": 0},
+    {"id": "tag-r04", "asset": "spindle-1", "tick": 260, "available": 263, "value": 0},
+    {"id": "tag-r05-v1", "asset": "spindle-2", "tick": 270, "available": 273, "value": 0},
+    {"id": "tag-r05-v2", "asset": "spindle-2", "tick": 270, "available": 296, "value": 1},
+    {"id": "tag-r06", "asset": "spindle-3", "tick": 280, "available": 285, "value": 1},
+    {"id": "tag-r07", "asset": "spindle-1", "tick": 290, "available": 293, "value": 0},
+    {"id": "tag-r08", "asset": "spindle-2", "tick": 300, "available": 303, "value": 1},
+    {"id": "tag-r09", "asset": "spindle-3", "tick": 310, "available": 313, "value": 1},
+    {"id": "tag-r10", "asset": "spindle-1", "tick": 320, "available": 323, "value": 1}
+  ]
+}

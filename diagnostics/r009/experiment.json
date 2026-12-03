@@ -1,0 +1,67 @@
+{
+  "task_id": "r009-short-window-attribution",
+  "title": "短窗口上线诊断：窗口覆盖 vs 阈值归因",
+  "created": "2026-12-03",
+  "runtime": {
+    "python_required": ">=3.12（项目基线使用 sqlite3.connect(autocommit=...)，3.11 无法启动）",
+    "server_port": 8761,
+    "db_path": "diagnostics/r009/work/r009.sqlite3"
+  },
+  "base_data": {
+    "source": "axial.demo_data.inputs()",
+    "provenance": "演示主轴 18 个样本、57 条信号、19 条标签修订，经 GET /api/demo-inputs 或同一函数取得；本诊断不改 axial/ 任何代码。",
+    "freeze_split": 130,
+    "freeze_label_cutoff": 200
+  },
+  "contracts": {
+    "long": {
+      "key": "long",
+      "name": "r009-spindle-vibw4",
+      "channels": [
+        {"name": "vibration", "window": 4},
+        {"name": "temperature", "window": 5},
+        {"name": "rpm", "window": 5}
+      ]
+    },
+    "short": {
+      "key": "short",
+      "name": "r009-spindle-vibw2",
+      "channels": [
+        {"name": "vibration", "window": 2},
+        {"name": "temperature", "window": 5},
+        {"name": "rpm", "window": 5}
+      ]
+    },
+    "single_difference": "仅 vibration 窗口 4 -> 2；通道名称、顺序、temperature/rpm 窗口完全相同（name 是契约文档标签，参与内容身份但不是通道规格）。"
+  },
+  "training": {
+    "steps": 120,
+    "rate": 0.15,
+    "threshold": 0.5,
+    "note": "两个契约使用完全相同的训练参数与同一份冻结样本清单；确定性逻辑回归，结果可逐字段复现。"
+  },
+  "policies": {
+    "baseline_threshold": 0.5,
+    "trial_threshold": 0.6,
+    "note": "两个登记制品封存阈值均为 0.5（即 baseline）；0.6 是诊断用的固定对照阈值，只在已取得的概率上按同一判定规则 p>=t 重判，不改动制品、不经过服务写入。"
+  },
+  "lanes": {
+    "long": "line",
+    "short": "bench",
+    "publish_expected_epoch": 0,
+    "infer_expected_epoch": 1,
+    "lane_gate": {"line": 0.75, "bench": 0.5}
+  },
+  "review_cutoffs": [273, 330],
+  "review_note": "273 水位可见 R01-R05 的标签（含 R05 的早期修订 v1=0）；330 水位可见全部 10 条且 R05 取到 296 到达的翻标 v2=1。",
+  "supplementary_probes": [
+    {"request_id": "R02", "knowledge": 240, "note": "同一键把知晓水位推进到 tick：新振动观测 available=tick 变为可见，验证知识时间线与窗口是两条独立轴。"}
+  ],
+  "designed_coverage": {
+    "coverage_loss_under_short": ["R01", "R02"],
+    "common_scorable": ["R03", "R04", "R05", "R06", "R07", "R08", "R09", "R10"],
+    "threshold_flip_request": "R05",
+    "interaction_requests": ["R06", "R10"],
+    "model_adds_at_baseline": "R07"
+  }
+}

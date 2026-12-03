@@ -1,0 +1,35 @@
+{
+  "algorithm": "logistic-sgd-1",
+  "bias": -0.2408763203710334,
+  "contract": "contract-165e91514f52d6e9246edae70b62dfe497ed4f0eb20c7d6851576694c1aab32e",
+  "dataset": "dataset-6a60a525badf0ded737e07bef60fbf57d585770eef2de1ff3de9c144b0789690",
+  "id": "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+  "run": "run-0705c8fe5e29a55c15d76a20d457d258a43289594db4102bcbd44ae96ba637b7",
+  "stats": {
+    "centers": [
+      4.472727272727273,
+      40.45454545454545,
+      1400.0
+    ],
+    "scales": [
+      2.4573048462569753,
+      4.942646261479341,
+      1.0
+    ]
+  },
+  "threshold": 0.5,
+  "validation": {
+    "accuracy": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "known": 7,
+    "log_loss": 0.027550062010567707,
+    "tn": 3,
+    "tp": 4
+  },
+  "weights": [
+    1.7899963409827666,
+    1.7470155529220897,
+    0.0
+  ]
+}

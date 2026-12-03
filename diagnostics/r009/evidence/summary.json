@@ -1,0 +1,121 @@
+{
+  "task": "r009-short-window-attribution",
+  "manifest_size": 10,
+  "coverage_loss_count": 2,
+  "coverage_loss_ids": [
+    "R01",
+    "R02"
+  ],
+  "common_scorable_count": 8,
+  "selection_changed_on_common_count": 0,
+  "score_differ_on_common_count": 8,
+  "threshold_flip_cases": [
+    {
+      "request_id": "R05",
+      "artifact": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+      "probability": 0.5187531482854185,
+      "t0": 0.5,
+      "t1": 0.6
+    },
+    {
+      "request_id": "R06",
+      "artifact": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+      "probability": 0.5378686345327247,
+      "t0": 0.5,
+      "t1": 0.6
+    },
+    {
+      "request_id": "R10",
+      "artifact": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+      "probability": 0.575713181271549,
+      "t0": 0.5,
+      "t1": 0.6
+    }
+  ],
+  "alert_totals_2x2": {
+    "L_t0": 5,
+    "L_t1": 2,
+    "S_t0": 6,
+    "S_t1": 4
+  },
+  "net_alert_change_common_S_t1_vs_L_t0": -1,
+  "attribution_order_model_first": [
+    {
+      "step": "model_L_to_S_at_t0",
+      "from": 5,
+      "to": 6,
+      "delta": 1
+    },
+    {
+      "step": "threshold_t0_to_t1_on_short",
+      "from": 6,
+      "to": 4,
+      "delta": -2
+    }
+  ],
+  "attribution_order_threshold_first": [
+    {
+      "step": "threshold_t0_to_t1_on_long",
+      "from": 5,
+      "to": 2,
+      "delta": -3
+    },
+    {
+      "step": "model_L_to_S_at_t1",
+      "from": 2,
+      "to": 4,
+      "delta": 2
+    }
+  ],
+  "shapley": {
+    "model_window_factor": 1.5,
+    "threshold_factor": -2.5,
+    "sum": -1.0
+  },
+  "interaction_count": 1,
+  "order_dependent": true,
+  "batch_replay": {
+    "long_full_committed_size": 10,
+    "short_full_http_status": 422,
+    "short_full_committed_scores": 0,
+    "short_full_missing_rows": 2,
+    "rejection_created_no_batch": true,
+    "short_common_subset_committed_size": 8
+  },
+  "crosscheck_max_prob_diff": 0.0,
+  "reviews": {
+    "long_273": {
+      "known": 5,
+      "coverage": 0.5,
+      "accuracy": 0.8,
+      "confusion": {
+        "tp": 1,
+        "tn": 3,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "long_330": {
+      "known": 10,
+      "coverage": 1.0,
+      "accuracy": 1.0,
+      "confusion": {
+        "tp": 6,
+        "tn": 4,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "short_common_330": {
+      "known": 8,
+      "coverage": 1.0,
+      "accuracy": 0.875,
+      "confusion": {
+        "tp": 5,
+        "tn": 2,
+        "fp": 1,
+        "fn": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "steps": [
+    {
+      "stage": "demo-inputs",
+      "response": {
+        "signal_count": 57,
+        "label_count": 19,
+        "sample_count": 18,
+        "split": 130,
+        "label_cutoff": 200,
+        "contract": {
+          "channels": [
+            {
+              "name": "vibration",
+              "window": 4
+            },
+            {
+              "name": "temperature",
+              "window": 5
+            },
+            {
+              "name": "rpm",
+              "window": 5
+            }
+          ],
+          "name": "spindle-baseline"
+        }
+      }
+    },
+    {
+      "stage": "ingest-demo-signals",
+      "response": {
+        "inserted": 57
+      }
+    },
+    {
+      "stage": "ingest-demo-labels",
+      "response": {
+        "inserted": 19
+      }
+    },
+    {
+      "stage": "ingest-anchor-signals",
+      "response": {
+        "inserted": 40
+      }
+    },
+    {
+      "stage": "ingest-anchor-labels",
+      "response": {
+        "inserted": 14
+      }
+    },
+    {
+      "stage": "contract-long",
+      "response": {
+        "channels": [
+          {
+            "name": "vibration",
+            "window": 4
+          },
+          {
+            "name": "temperature",
+            "window": 5
+          },
+          {
+            "name": "rpm",
+            "window": 5
+          }
+        ],
+        "id": "contract-40c30e6cf3d65e5c43ced1264e6dcb8f4329356c742ddf2bd223180f3c1ec09b",
+        "name": "r009-spindle-vibw4"
+      }
+    },
+    {
+      "stage": "contract-short",
+      "response": {
+        "channels": [
+          {
+            "name": "vibration",
+            "window": 2
+          },
+          {
+            "name": "temperature",
+            "window": 5
+          },
+          {
+            "name": "rpm",
+            "window": 5
+          }
+        ],
+        "id": "contract-165e91514f52d6e9246edae70b62dfe497ed4f0eb20c7d6851576694c1aab32e",
+        "name": "r009-spindle-vibw2"
+      }
+    },
+    {
+      "stage": "dataset-long",
+      "response": {
+        "id": "dataset-c08856e20dd338cc8bf5db4634b594da647411c4f3b680782037f26243a85cbc",
+        "counts": {
+          "excluded": 0,
+          "holdout": 7,
+          "train": 14
+        },
+        "contract": "contract-40c30e6cf3d65e5c43ced1264e6dcb8f4329356c742ddf2bd223180f3c1ec09b"
+      }
+    },
+    {
+      "stage": "run-long",
+      "response": {
+        "id": "run-99850eebec710c9db13ac12e58b39d663fe6600c33d40aea81b5ff616b1f7430",
+        "state": "complete",
+        "cursor": 120,
+        "weights": [
+          1.753703038288784,
+          1.816895672215448,
+          0.0
+        ],
+        "bias": 0.026516233824591832,
+        "stats": {
+          "centers": [
+            4.964285714285714,
+            41.07142857142857,
+            1400.0
+          ],
+          "scales": [
+            2.7400748537369615,
+            5.066899385990914,
+            1.0
+          ]
+        },
+        "holdout_metrics": {
+          "accuracy": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "known": 7,
+          "log_loss": 0.034353710547737344,
+          "tn": 3,
+          "tp": 4
+        }
+      }
+    },
+    {
+      "stage": "model-long",
+      "response": {
+        "algorithm": "logistic-sgd-1",
+        "bias": 0.026516233824591832,
+        "contract": "contract-40c30e6cf3d65e5c43ced1264e6dcb8f4329356c742ddf2bd223180f3c1ec09b",
+        "dataset": "dataset-c08856e20dd338cc8bf5db4634b594da647411c4f3b680782037f26243a85cbc",
+        "id": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+        "run": "run-99850eebec710c9db13ac12e58b39d663fe6600c33d40aea81b5ff616b1f7430",
+        "stats": {
+          "centers": [
+            4.964285714285714,
+            41.07142857142857,
+            1400.0
+          ],
+          "scales": [
+            2.7400748537369615,
+            5.066899385990914,
+            1.0
+          ]
+        },
+        "threshold": 0.5,
+        "validation": {
+          "accuracy": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "known": 7,
+          "log_loss": 0.034353710547737344,
+          "tn": 3,
+          "tp": 4
+        },
+        "weights": [
+          1.753703038288784,
+          1.816895672215448,
+          0.0
+        ]
+      }
+    },
+    {
+      "stage": "publish-long->line",
+      "response": {
+        "epoch": 1,
+        "lane": "line",
+        "model": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+        "restored_from": null
+      }
+    },
+    {
+      "stage": "dataset-short",
+      "response": {
+        "id": "dataset-6a60a525badf0ded737e07bef60fbf57d585770eef2de1ff3de9c144b0789690",
+        "counts": {
+          "excluded": 3,
+          "holdout": 7,
+          "train": 11
+        },
+        "contract": "contract-165e91514f52d6e9246edae70b62dfe497ed4f0eb20c7d6851576694c1aab32e"
+      }
+    },
+    {
+      "stage": "run-short",
+      "response": {
+        "id": "run-0705c8fe5e29a55c15d76a20d457d258a43289594db4102bcbd44ae96ba637b7",
+        "state": "complete",
+        "cursor": 120,
+        "weights": [
+          1.7899963409827666,
+          1.7470155529220897,
+          0.0
+        ],
+        "bias": -0.2408763203710334,
+        "stats": {
+          "centers": [
+            4.472727272727273,
+            40.45454545454545,
+            1400.0
+          ],
+          "scales": [
+            2.4573048462569753,
+            4.942646261479341,
+            1.0
+          ]
+        },
+        "holdout_metrics": {
+          "accuracy": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "known": 7,
+          "log_loss": 0.027550062010567707,
+          "tn": 3,
+          "tp": 4
+        }
+      }
+    },
+    {
+      "stage": "model-short",
+      "response": {
+        "algorithm": "logistic-sgd-1",
+        "bias": -0.2408763203710334,
+        "contract": "contract-165e91514f52d6e9246edae70b62dfe497ed4f0eb20c7d6851576694c1aab32e",
+        "dataset": "dataset-6a60a525badf0ded737e07bef60fbf57d585770eef2de1ff3de9c144b0789690",
+        "id": "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+        "run": "run-0705c8fe5e29a55c15d76a20d457d258a43289594db4102bcbd44ae96ba637b7",
+        "stats": {
+          "centers": [
+            4.472727272727273,
+            40.45454545454545,
+            1400.0
+          ],
+          "scales": [
+            2.4573048462569753,
+            4.942646261479341,
+            1.0
+          ]
+        },
+        "threshold": 0.5,
+        "validation": {
+          "accuracy": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "known": 7,
+          "log_loss": 0.027550062010567707,
+          "tn": 3,
+          "tp": 4
+        },
+        "weights": [
+          1.7899963409827666,
+          1.7470155529220897,
+          0.0
+        ]
+      }
+    },
+    {
+      "stage": "publish-short->bench",
+      "response": {
+        "epoch": 1,
+        "lane": "bench",
+        "model": "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+        "restored_from": null
+      }
+    },
+    {
+      "stage": "catalog-after-publish",
+      "response": {
+        "lanes": [
+          {
+            "current": {
+              "epoch": 1,
+              "lane": "bench",
+              "model": "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+              "restored_from": null
+            },
+            "history": [
+              {
+                "epoch": 1,
+                "lane": "bench",
+                "model": "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+                "restored_from": null
+              }
+            ],
+            "minimum_accuracy": 0.5,
+            "name": "bench"
+          },
+          {
+            "current": {
+              "epoch": 1,
+              "lane": "line",
+              "model": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+              "restored_from": null
+            },
+            "history": [
+              {
+                "epoch": 1,
+                "lane": "line",
+                "model": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+                "restored_from": null
+              }
+            ],
+            "minimum_accuracy": 0.75,
+            "name": "line"
+          }
+        ],
+        "models": [
+          "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+          "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "spec": {
+      "request_id": "R02",
+      "knowledge": 240,
+      "note": "同一键把知晓水位推进到 tick：新振动观测 available=tick 变为可见，验证知识时间线与窗口是两条独立轴。"
+    },
+    "results": {
+      "long": {
+        "asset": "spindle-1",
+        "evidence": [
+          {
+            "available": 240,
+            "channel": "vibration",
+            "id": "m-r02-vib-new",
+            "observed": 239,
+            "value": 9.4
+          },
+          {
+            "available": 239,
+            "channel": "temperature",
+            "id": "m-r02-temp",
+            "observed": 238,
+            "value": 37.5
+          },
+          {
+            "available": 239,
+            "channel": "rpm",
+            "id": "m-r02-rpm",
+            "observed": 238,
+            "value": 1400.0
+          }
+        ],
+        "knowledge": 240,
+        "missing": [],
+        "tick": 240,
+        "vector": [
+          9.4,
+          37.5,
+          1400.0
+        ]
+      },
+      "short": {
+        "asset": "spindle-1",
+        "evidence": [
+          {
+            "available": 240,
+            "channel": "vibration",
+            "id": "m-r02-vib-new",
+            "observed": 239,
+            "value": 9.4
+          },
+          {
+            "available": 239,
+            "channel": "temperature",
+            "id": "m-r02-temp",
+            "observed": 238,
+            "value": 37.5
+          },
+          {
+            "available": 239,
+            "channel": "rpm",
+            "id": "m-r02-rpm",
+            "observed": 238,
+            "value": 1400.0
+          }
+        ],
+        "knowledge": 240,
+        "missing": [],
+        "tick": 240,
+        "vector": [
+          9.4,
+          37.5,
+          1400.0
+        ]
+      }
+    }
+  }
+]

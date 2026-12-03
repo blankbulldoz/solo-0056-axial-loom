@@ -1,0 +1,18 @@
+{
+  "channels": [
+    {
+      "name": "vibration",
+      "window": 4
+    },
+    {
+      "name": "temperature",
+      "window": 5
+    },
+    {
+      "name": "rpm",
+      "window": 5
+    }
+  ],
+  "id": "contract-40c30e6cf3d65e5c43ced1264e6dcb8f4329356c742ddf2bd223180f3c1ec09b",
+  "name": "r009-spindle-vibw4"
+}

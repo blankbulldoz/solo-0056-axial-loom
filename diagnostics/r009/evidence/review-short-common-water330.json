@@ -1,0 +1,111 @@
+{
+  "batch": "batch-58ca6b89f4a87fb4f391c0be250205fa1dd5b914ddf6d77418104e9e069beeaa",
+  "id": "review-fa7a9592400dc215b725768df5e9c8a1db11a9b73b0a241cbc1a2cbcb6c46512",
+  "label_cutoff": 330,
+  "metrics": {
+    "accuracy": 0.875,
+    "coverage": 1.0,
+    "fn": 0,
+    "fp": 1,
+    "known": 8,
+    "log_loss": 0.3578341081732521,
+    "tn": 2,
+    "tp": 5
+  },
+  "release": {
+    "epoch": 1,
+    "lane": "bench",
+    "model": "model-5d7b259c71c7f49dbfacf5e73dd090b64e97b591596f0b476cf63440ec111792",
+    "restored_from": null
+  },
+  "rows": [
+    {
+      "asset": "spindle-3",
+      "decision": 0,
+      "label": {
+        "available": 253,
+        "id": "tag-r03",
+        "value": 0
+      },
+      "probability": 0.1487824758306966,
+      "tick": 250
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "label": {
+        "available": 263,
+        "id": "tag-r04",
+        "value": 0
+      },
+      "probability": 0.35429702800019586,
+      "tick": 260
+    },
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "label": {
+        "available": 296,
+        "id": "tag-r05-v2",
+        "value": 1
+      },
+      "probability": 0.5907449075721862,
+      "tick": 270
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 1,
+      "label": {
+        "available": 285,
+        "id": "tag-r06",
+        "value": 1
+      },
+      "probability": 0.6181474339470351,
+      "tick": 280
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 1,
+      "label": {
+        "available": 293,
+        "id": "tag-r07",
+        "value": 0
+      },
+      "probability": 0.5111554229554258,
+      "tick": 290
+    },
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "label": {
+        "available": 303,
+        "id": "tag-r08",
+        "value": 1
+      },
+      "probability": 0.8943133844433995,
+      "tick": 300
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 1,
+      "label": {
+        "available": 313,
+        "id": "tag-r09",
+        "value": 1
+      },
+      "probability": 0.9706333191362161,
+      "tick": 310
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 1,
+      "label": {
+        "available": 323,
+        "id": "tag-r10",
+        "value": 1
+      },
+      "probability": 0.6706189863366697,
+      "tick": 320
+    }
+  ]
+}

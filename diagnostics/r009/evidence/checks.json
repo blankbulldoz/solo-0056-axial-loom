@@ -1,0 +1,217 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "check": "契约仅 vibration 窗口 4->2，其余通道与顺序相同",
+      "passed": true,
+      "detail": [
+        {
+          "channel": "vibration",
+          "long_window": 4,
+          "short_window": 2
+        },
+        {
+          "channel": "temperature",
+          "long_window": 5,
+          "short_window": 5
+        },
+        {
+          "channel": "rpm",
+          "long_window": 5,
+          "short_window": 5
+        }
+      ]
+    },
+    {
+      "check": "通道名称与顺序一致",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "清单 10 条且 (asset,tick) 唯一",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "check": "每条请求 knowledge 为不超过 tick 的整数水位",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "短窗口缺值覆盖 = 设计的 R01/R02",
+      "passed": true,
+      "detail": [
+        "R01",
+        "R02"
+      ]
+    },
+    {
+      "check": "共同可评分集合 = R03-R10（8 条）",
+      "passed": true,
+      "detail": [
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10"
+      ]
+    },
+    {
+      "check": "共同集合上两个制品分数存在差异",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "check": "固定长模型仅改阈值 0.5->0.6 出现告警翻转（R05）",
+      "passed": true,
+      "detail": [
+        "R05",
+        "R06",
+        "R10"
+      ]
+    },
+    {
+      "check": "缩短窗口未改变共同可评分请求的任何通道选中观测",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "长通道真实批量回放 200 且提交 10 行",
+      "passed": true,
+      "detail": {
+        "long_full_committed_size": 10,
+        "short_full_http_status": 422,
+        "short_full_committed_scores": 0,
+        "short_full_missing_rows": 2,
+        "rejection_created_no_batch": true,
+        "short_common_subset_committed_size": 8
+      }
+    },
+    {
+      "check": "短通道同清单回放 422 且错误细节列出 2 条缺失行",
+      "passed": true,
+      "detail": "有请求缺少可见通道，全批未发出评分"
+    },
+    {
+      "check": "整批拒绝后短入口该清单最终可用评分=0 且无新批次",
+      "passed": true,
+      "detail": {
+        "long_full_committed_size": 10,
+        "short_full_http_status": 422,
+        "short_full_committed_scores": 0,
+        "short_full_missing_rows": 2,
+        "rejection_created_no_batch": true,
+        "short_common_subset_committed_size": 8
+      }
+    },
+    {
+      "check": "独立 CLI 进程回放长通道成功（cli-replay-long）",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "check": "独立 CLI 进程回放短通道被整批拒绝（cli-replay-short）",
+      "passed": true,
+      "detail": 422
+    },
+    {
+      "check": "诊断重算概率与真实提交批次逐行一致（<1e-12）",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "2x2 告警计数为 L(.5)=5 L(.6)=2 S(.5)=6 S(.6)=4",
+      "passed": true,
+      "detail": {
+        "L_t0": 5,
+        "L_t1": 2,
+        "S_t0": 6,
+        "S_t1": 4
+      }
+    },
+    {
+      "check": "共同集净变化 (S,.6)-(L,.5) = -1",
+      "passed": true,
+      "detail": -1
+    },
+    {
+      "check": "两种顺序逐步 delta 分别为 [模型+1, 阈值-2] 与 [阈值-3, 模型+2]",
+      "passed": true,
+      "detail": {
+        "model_first": [
+          1,
+          -2
+        ],
+        "threshold_first": [
+          -3,
+          2
+        ]
+      }
+    },
+    {
+      "check": "Shapley 平均归因 模型/窗口 +1.5、阈值 -2.5（合计 -1）",
+      "passed": true,
+      "detail": {
+        "model_window_factor": 1.5,
+        "threshold_factor": -2.5,
+        "sum": -1.0
+      }
+    },
+    {
+      "check": "存在模型×阈值交互（+1），归因受切换顺序影响",
+      "passed": true,
+      "detail": {
+        "interaction": 1,
+        "order_dependent": true
+      }
+    },
+    {
+      "check": "长批次 @273 水位已知标签 5/10",
+      "passed": true,
+      "detail": {
+        "known": 5,
+        "coverage": 0.5,
+        "accuracy": 0.8,
+        "confusion": {
+          "tp": 1,
+          "tn": 3,
+          "fp": 1,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "check": "长批次 @330 水位 10/10 已知且含 R05 翻标",
+      "passed": true,
+      "detail": {
+        "known": 10,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 6,
+          "tn": 4,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "check": "短共同批次 @330 复核 8 条且 R07 为 FP",
+      "passed": true,
+      "detail": {
+        "known": 8,
+        "coverage": 1.0,
+        "accuracy": 0.875,
+        "confusion": {
+          "tp": 5,
+          "tn": 2,
+          "fp": 1,
+          "fn": 0
+        }
+      }
+    }
+  ]
+}

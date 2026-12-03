@@ -1,0 +1,89 @@
+{
+  "manifest_id": "r009-manifest-v1",
+  "title": "R009 短窗口归因固定评分请求清单",
+  "created": "2026-12-03",
+  "description": "诊断用固定清单。每条请求的 knowledge 是特征取数的知晓水位（<= tick）；清单顺序即批量入口输入顺序。HTTP /api/infer 的 samples 行只接受 asset/tick/knowledge 三个字段，id/scenario/note 为诊断元数据，由回放脚本投影为线上请求形状。",
+  "wire_projection": ["asset", "tick", "knowledge"],
+  "requests": [
+    {
+      "id": "R01",
+      "asset": "spindle-2",
+      "tick": 230,
+      "knowledge": 230,
+      "scenario": "short-missing-band",
+      "note": "vibration 唯一观测在 observed=tick-3，落在长窗 W4=[tick-4,tick] 内、短窗 W2=[tick-2,tick] 外；温度/转速两窗均可见。长契约可评分，短契约缺 vibration。"
+    },
+    {
+      "id": "R02",
+      "asset": "spindle-1",
+      "tick": 240,
+      "knowledge": 239,
+      "scenario": "short-missing-knowledge-lag",
+      "note": "knowledge=tick-1：observed=tick-1 的新振动观测 available=tick 尚未到达；可见的最新振动在 tick-3（旧带）。长窗选中旧带，短窗既排除旧带又看不到新行，缺 vibration。"
+    },
+    {
+      "id": "R03",
+      "asset": "spindle-3",
+      "tick": 250,
+      "knowledge": 250,
+      "scenario": "common-stable-negative",
+      "note": "两契约均选中同一组 observed=tick-2 观测；两个制品概率都很低，任何阈值下均不告警。"
+    },
+    {
+      "id": "R04",
+      "asset": "spindle-1",
+      "tick": 260,
+      "knowledge": 260,
+      "scenario": "common-stable-negative-2",
+      "note": "同上，共同可评分且选择一致；两制品均为低概率。"
+    },
+    {
+      "id": "R05",
+      "asset": "spindle-2",
+      "tick": 270,
+      "knowledge": 270,
+      "scenario": "threshold-only-flip",
+      "note": "固定长制品 ML：p 落在 [0.5,0.6)，阈值 0.5 告警、只把阈值改为 0.6 即翻为不告警；短制品 MS 的 p 也在 [0.5,0.6)。"
+    },
+    {
+      "id": "R06",
+      "asset": "spindle-3",
+      "tick": 280,
+      "knowledge": 280,
+      "scenario": "interaction-cross",
+      "note": "长制品 p∈[0.5,0.6)（阈值升 0.6 翻转），短制品 p≥0.6（升阈值不翻转）；模型切换在 t=0.6 会把告警加回来，形成模型×阈值交互。"
+    },
+    {
+      "id": "R07",
+      "asset": "spindle-1",
+      "tick": 290,
+      "knowledge": 290,
+      "scenario": "model-switch-adds-alert",
+      "note": "同一取数向量下长制品 p<0.5（不告警），短制品 p∈[0.5,0.6)（0.5 阈值告警、0.6 不告警）；固定 t=0.5 切换模型即新增告警。"
+    },
+    {
+      "id": "R08",
+      "asset": "spindle-2",
+      "tick": 300,
+      "knowledge": 300,
+      "scenario": "common-stable-positive",
+      "note": "两制品概率均高，四个模型×阈值格子全部告警。"
+    },
+    {
+      "id": "R09",
+      "asset": "spindle-3",
+      "tick": 310,
+      "knowledge": 310,
+      "scenario": "common-stable-positive-2",
+      "note": "两制品概率均很高，稳定告警。"
+    },
+    {
+      "id": "R10",
+      "asset": "spindle-1",
+      "tick": 320,
+      "knowledge": 320,
+      "scenario": "interaction-cross-2",
+      "note": "与 R06 同型：长制品在 0.5/0.6 间翻转，短制品在 0.6 以上保持告警；顺序归因分歧的第二条证据。"
+    }
+  ]
+}

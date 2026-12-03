@@ -1,0 +1,113 @@
+{
+  "batch": "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55",
+  "id": "review-a3355f61528c2fe6f4889e133d8d8425c91eb69200cf4e5cc7c1a4eb297a2c16",
+  "label_cutoff": 273,
+  "metrics": {
+    "accuracy": 0.8,
+    "coverage": 0.5,
+    "fn": 0,
+    "fp": 1,
+    "known": 5,
+    "log_loss": 0.384916726271401,
+    "tn": 3,
+    "tp": 1
+  },
+  "release": {
+    "epoch": 1,
+    "lane": "line",
+    "model": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+    "restored_from": null
+  },
+  "rows": [
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "label": {
+        "available": 233,
+        "id": "tag-r01",
+        "value": 1
+      },
+      "probability": 0.5378686345327247,
+      "tick": 230
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "label": {
+        "available": 243,
+        "id": "tag-r02",
+        "value": 0
+      },
+      "probability": 0.07963535093582098,
+      "tick": 240
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 0,
+      "label": {
+        "available": 253,
+        "id": "tag-r03",
+        "value": 0
+      },
+      "probability": 0.12477038866004322,
+      "tick": 250
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "label": {
+        "available": 263,
+        "id": "tag-r04",
+        "value": 0
+      },
+      "probability": 0.3000969334038666,
+      "tick": 260
+    },
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "label": {
+        "available": 273,
+        "id": "tag-r05-v1",
+        "value": 0
+      },
+      "probability": 0.5187531482854185,
+      "tick": 270
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 1,
+      "label": null,
+      "probability": 0.5378686345327247,
+      "tick": 280
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "label": null,
+      "probability": 0.4421978539515353,
+      "tick": 290
+    },
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "label": null,
+      "probability": 0.8456592971645204,
+      "tick": 300
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 1,
+      "label": null,
+      "probability": 0.9523084553982353,
+      "tick": 310
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 1,
+      "label": null,
+      "probability": 0.575713181271549,
+      "tick": 320
+    }
+  ]
+}

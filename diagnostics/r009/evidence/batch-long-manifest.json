@@ -1,0 +1,433 @@
+{
+  "contract": "contract-40c30e6cf3d65e5c43ced1264e6dcb8f4329356c742ddf2bd223180f3c1ec09b",
+  "id": "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55",
+  "release": {
+    "epoch": 1,
+    "lane": "line",
+    "model": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+    "restored_from": null
+  },
+  "rows": [
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "encoded": [
+        0.08602476147424022,
+        -0.014097096860864623,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 228,
+          "channel": "vibration",
+          "id": "m-r01-vib-band",
+          "observed": 227,
+          "value": 5.2
+        },
+        {
+          "available": 229,
+          "channel": "temperature",
+          "id": "m-r01-temp",
+          "observed": 228,
+          "value": 41.0
+        },
+        {
+          "available": 229,
+          "channel": "rpm",
+          "id": "m-r01-rpm",
+          "observed": 228,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 230,
+      "margin": 0.15176516511272792,
+      "missing": [],
+      "probability": 0.5378686345327247,
+      "tick": 230,
+      "vector": [
+        5.2,
+        41.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "encoded": [
+        -0.680377658932627,
+        -0.7048548430432507,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 238,
+          "channel": "vibration",
+          "id": "m-r02-vib-old",
+          "observed": 237,
+          "value": 3.1
+        },
+        {
+          "available": 239,
+          "channel": "temperature",
+          "id": "m-r02-temp",
+          "observed": 238,
+          "value": 37.5
+        },
+        {
+          "available": 239,
+          "channel": "rpm",
+          "id": "m-r02-rpm",
+          "observed": 238,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 239,
+      "margin": -2.4473118476947473,
+      "missing": [],
+      "probability": 0.07963535093582098,
+      "tick": 240,
+      "vector": [
+        3.1,
+        37.5,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 0,
+      "encoded": [
+        -0.49790089216908723,
+        -0.6061751650171956,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 249,
+          "channel": "vibration",
+          "id": "m-r03-vibration",
+          "observed": 248,
+          "value": 3.6
+        },
+        {
+          "available": 249,
+          "channel": "temperature",
+          "id": "m-r03-temperature",
+          "observed": 248,
+          "value": 38.0
+        },
+        {
+          "available": 249,
+          "channel": "rpm",
+          "id": "m-r03-rpm",
+          "observed": 248,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 250,
+      "margin": -1.9480111074632602,
+      "missing": [],
+      "probability": 0.12477038866004322,
+      "tick": 250,
+      "vector": [
+        3.6,
+        38.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "encoded": [
+        -0.2789287720528394,
+        -0.21145645291297493,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 259,
+          "channel": "vibration",
+          "id": "m-r04-vibration",
+          "observed": 258,
+          "value": 4.2
+        },
+        {
+          "available": 259,
+          "channel": "temperature",
+          "id": "m-r04-temperature",
+          "observed": 258,
+          "value": 40.0
+        },
+        {
+          "available": 259,
+          "channel": "rpm",
+          "id": "m-r04-rpm",
+          "observed": 258,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 260,
+      "margin": -0.8468363153502461,
+      "missing": [],
+      "probability": 0.3000969334038666,
+      "tick": 260,
+      "vector": [
+        4.2,
+        40.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "encoded": [
+        -0.05995665193659177,
+        0.08458258116519053,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 269,
+          "channel": "vibration",
+          "id": "m-r05-vibration",
+          "observed": 268,
+          "value": 4.8
+        },
+        {
+          "available": 269,
+          "channel": "temperature",
+          "id": "m-r05-temperature",
+          "observed": 268,
+          "value": 41.5
+        },
+        {
+          "available": 269,
+          "channel": "rpm",
+          "id": "m-r05-rpm",
+          "observed": 268,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 270,
+      "margin": 0.07504779682161428,
+      "missing": [],
+      "probability": 0.5187531482854185,
+      "tick": 270,
+      "vector": [
+        4.8,
+        41.5,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 1,
+      "encoded": [
+        0.08602476147424022,
+        -0.014097096860864623,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 279,
+          "channel": "vibration",
+          "id": "m-r06-vibration",
+          "observed": 278,
+          "value": 5.2
+        },
+        {
+          "available": 279,
+          "channel": "temperature",
+          "id": "m-r06-temperature",
+          "observed": 278,
+          "value": 41.0
+        },
+        {
+          "available": 279,
+          "channel": "rpm",
+          "id": "m-r06-rpm",
+          "observed": 278,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 280,
+      "margin": 0.15176516511272792,
+      "missing": [],
+      "probability": 0.5378686345327247,
+      "tick": 280,
+      "vector": [
+        5.2,
+        41.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 0,
+      "encoded": [
+        -0.13294735864200777,
+        -0.014097096860864623,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 289,
+          "channel": "vibration",
+          "id": "m-r07-vibration",
+          "observed": 288,
+          "value": 4.6
+        },
+        {
+          "available": 289,
+          "channel": "temperature",
+          "id": "m-r07-temperature",
+          "observed": 288,
+          "value": 41.0
+        },
+        {
+          "available": 289,
+          "channel": "rpm",
+          "id": "m-r07-rpm",
+          "observed": 288,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 290,
+      "margin": -0.2322469072356727,
+      "missing": [],
+      "probability": 0.4421978539515353,
+      "tick": 290,
+      "vector": [
+        4.6,
+        41.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-2",
+      "decision": 1,
+      "encoded": [
+        0.5604643550594437,
+        0.380621615243356,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 299,
+          "channel": "vibration",
+          "id": "m-r08-vibration",
+          "observed": 298,
+          "value": 6.5
+        },
+        {
+          "available": 299,
+          "channel": "temperature",
+          "id": "m-r08-temperature",
+          "observed": 298,
+          "value": 43.0
+        },
+        {
+          "available": 299,
+          "channel": "rpm",
+          "id": "m-r08-rpm",
+          "observed": 298,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 300,
+      "margin": 1.7009540416322089,
+      "missing": [],
+      "probability": 0.8456592971645204,
+      "tick": 300,
+      "vector": [
+        6.5,
+        43.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-3",
+      "decision": 1,
+      "encoded": [
+        0.8889225352338155,
+        0.7753403273475766,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 309,
+          "channel": "vibration",
+          "id": "m-r09-vibration",
+          "observed": 308,
+          "value": 7.4
+        },
+        {
+          "available": 309,
+          "channel": "temperature",
+          "id": "m-r09-temperature",
+          "observed": 308,
+          "value": 45.0
+        },
+        {
+          "available": 309,
+          "channel": "rpm",
+          "id": "m-r09-rpm",
+          "observed": 308,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 310,
+      "margin": 2.994134869919423,
+      "missing": [],
+      "probability": 0.9523084553982353,
+      "tick": 310,
+      "vector": [
+        7.4,
+        45.0,
+        1400.0
+      ]
+    },
+    {
+      "asset": "spindle-1",
+      "decision": 1,
+      "encoded": [
+        0.37798758829590384,
+        -0.21145645291297493,
+        0.0
+      ],
+      "evidence": [
+        {
+          "available": 319,
+          "channel": "vibration",
+          "id": "m-r10-vibration",
+          "observed": 318,
+          "value": 6.0
+        },
+        {
+          "available": 319,
+          "channel": "temperature",
+          "id": "m-r10-temperature",
+          "observed": 318,
+          "value": 40.0
+        },
+        {
+          "available": 319,
+          "channel": "rpm",
+          "id": "m-r10-rpm",
+          "observed": 318,
+          "value": 1400.0
+        }
+      ],
+      "knowledge": 320,
+      "margin": 0.30519990169495465,
+      "missing": [],
+      "probability": 0.575713181271549,
+      "tick": 320,
+      "vector": [
+        6.0,
+        40.0,
+        1400.0
+      ]
+    }
+  ],
+  "size": 10
+}

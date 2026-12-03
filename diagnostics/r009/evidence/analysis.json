@@ -1,0 +1,812 @@
+{
+  "manifest_id": "r009-short-window-attribution",
+  "thresholds": {
+    "baseline": 0.5,
+    "trial": 0.6
+  },
+  "contract_diff": {
+    "long": {
+      "channels": [
+        {
+          "name": "vibration",
+          "window": 4
+        },
+        {
+          "name": "temperature",
+          "window": 5
+        },
+        {
+          "name": "rpm",
+          "window": 5
+        }
+      ],
+      "id": "contract-40c30e6cf3d65e5c43ced1264e6dcb8f4329356c742ddf2bd223180f3c1ec09b",
+      "name": "r009-spindle-vibw4"
+    },
+    "short": {
+      "channels": [
+        {
+          "name": "vibration",
+          "window": 2
+        },
+        {
+          "name": "temperature",
+          "window": 5
+        },
+        {
+          "name": "rpm",
+          "window": 5
+        }
+      ],
+      "id": "contract-165e91514f52d6e9246edae70b62dfe497ed4f0eb20c7d6851576694c1aab32e",
+      "name": "r009-spindle-vibw2"
+    },
+    "channel_windows": [
+      {
+        "channel": "vibration",
+        "long_window": 4,
+        "short_window": 2
+      },
+      {
+        "channel": "temperature",
+        "long_window": 5,
+        "short_window": 5
+      },
+      {
+        "channel": "rpm",
+        "long_window": 5,
+        "short_window": 5
+      }
+    ]
+  },
+  "sets": {
+    "manifest_size": 10,
+    "long_scoreable": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10"
+    ],
+    "short_scoreable": [
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10"
+    ],
+    "coverage_loss": [
+      "R01",
+      "R02"
+    ],
+    "common_scorable": [
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10"
+    ]
+  },
+  "selection_invariant": {
+    "changed_on_common": [],
+    "holds": true,
+    "reason": "选择按 observed DESC, available DESC, id DESC 取首项；短窗区间是长窗区间的嵌套子集且下界含端点 tick-2，短窗内若存在合格行，其最高排序行必然也是长窗的最高排序行。"
+  },
+  "score_difference_on_common": [
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10"
+  ],
+  "threshold_flip_cases_fixed_long_model": [
+    {
+      "request_id": "R05",
+      "artifact": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+      "probability": 0.5187531482854185,
+      "t0": 0.5,
+      "t1": 0.6
+    },
+    {
+      "request_id": "R06",
+      "artifact": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+      "probability": 0.5378686345327247,
+      "t0": 0.5,
+      "t1": 0.6
+    },
+    {
+      "request_id": "R10",
+      "artifact": "model-f4647b4503e4d5becb75561e1605c9f260a40aa55baf3e886e550e913c4e7baf",
+      "probability": 0.575713181271549,
+      "t0": 0.5,
+      "t1": 0.6
+    }
+  ],
+  "attribution": {
+    "thresholds": {
+      "baseline": 0.5,
+      "trial": 0.6
+    },
+    "alert_totals": {
+      "L_t0": 5,
+      "L_t1": 2,
+      "S_t0": 6,
+      "S_t1": 4
+    },
+    "net_trial_vs_baseline": -1,
+    "order_model_first": [
+      {
+        "step": "model_L_to_S_at_t0",
+        "from": 5,
+        "to": 6,
+        "delta": 1
+      },
+      {
+        "step": "threshold_t0_to_t1_on_short",
+        "from": 6,
+        "to": 4,
+        "delta": -2
+      }
+    ],
+    "order_threshold_first": [
+      {
+        "step": "threshold_t0_to_t1_on_long",
+        "from": 5,
+        "to": 2,
+        "delta": -3
+      },
+      {
+        "step": "model_L_to_S_at_t1",
+        "from": 2,
+        "to": 4,
+        "delta": 2
+      }
+    ],
+    "shapley": {
+      "model_window_factor": 1.5,
+      "threshold_factor": -2.5,
+      "sum": -1.0
+    },
+    "interaction_count": 1,
+    "order_dependent": true,
+    "per_request": [
+      {
+        "id": "R03",
+        "cell": {
+          "L_t0": 0,
+          "L_t1": 0,
+          "S_t0": 0,
+          "S_t1": 0
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": 0
+        },
+        "order_threshold_first": {
+          "threshold_delta": 0,
+          "model_delta": 0
+        }
+      },
+      {
+        "id": "R04",
+        "cell": {
+          "L_t0": 0,
+          "L_t1": 0,
+          "S_t0": 0,
+          "S_t1": 0
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": 0
+        },
+        "order_threshold_first": {
+          "threshold_delta": 0,
+          "model_delta": 0
+        }
+      },
+      {
+        "id": "R05",
+        "cell": {
+          "L_t0": 1,
+          "L_t1": 0,
+          "S_t0": 1,
+          "S_t1": 0
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": -1
+        },
+        "order_threshold_first": {
+          "threshold_delta": -1,
+          "model_delta": 0
+        }
+      },
+      {
+        "id": "R06",
+        "cell": {
+          "L_t0": 1,
+          "L_t1": 0,
+          "S_t0": 1,
+          "S_t1": 1
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": 0
+        },
+        "order_threshold_first": {
+          "threshold_delta": -1,
+          "model_delta": 1
+        }
+      },
+      {
+        "id": "R07",
+        "cell": {
+          "L_t0": 0,
+          "L_t1": 0,
+          "S_t0": 1,
+          "S_t1": 0
+        },
+        "order_model_first": {
+          "model_delta": 1,
+          "threshold_delta": -1
+        },
+        "order_threshold_first": {
+          "threshold_delta": 0,
+          "model_delta": 0
+        }
+      },
+      {
+        "id": "R08",
+        "cell": {
+          "L_t0": 1,
+          "L_t1": 1,
+          "S_t0": 1,
+          "S_t1": 1
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": 0
+        },
+        "order_threshold_first": {
+          "threshold_delta": 0,
+          "model_delta": 0
+        }
+      },
+      {
+        "id": "R09",
+        "cell": {
+          "L_t0": 1,
+          "L_t1": 1,
+          "S_t0": 1,
+          "S_t1": 1
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": 0
+        },
+        "order_threshold_first": {
+          "threshold_delta": 0,
+          "model_delta": 0
+        }
+      },
+      {
+        "id": "R10",
+        "cell": {
+          "L_t0": 1,
+          "L_t1": 0,
+          "S_t0": 1,
+          "S_t1": 1
+        },
+        "order_model_first": {
+          "model_delta": 0,
+          "threshold_delta": 0
+        },
+        "order_threshold_first": {
+          "threshold_delta": -1,
+          "model_delta": 1
+        }
+      }
+    ]
+  },
+  "batch_replay": {
+    "long_full_manifest": {
+      "lane": "line",
+      "epoch": 1,
+      "http_status": 200,
+      "batch_id": "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55",
+      "size": 10
+    },
+    "short_full_manifest": {
+      "lane": "bench",
+      "epoch": 1,
+      "http_status": 422,
+      "error": "有请求缺少可见通道，全批未发出评分",
+      "missing_row_count": 2,
+      "missing_rows": [
+        {
+          "asset": "spindle-2",
+          "evidence": [
+            {
+              "available": 229,
+              "channel": "temperature",
+              "id": "m-r01-temp",
+              "observed": 228,
+              "value": 41.0
+            },
+            {
+              "available": 229,
+              "channel": "rpm",
+              "id": "m-r01-rpm",
+              "observed": 228,
+              "value": 1400.0
+            }
+          ],
+          "knowledge": 230,
+          "missing": [
+            "vibration"
+          ],
+          "tick": 230,
+          "vector": null
+        },
+        {
+          "asset": "spindle-1",
+          "evidence": [
+            {
+              "available": 239,
+              "channel": "temperature",
+              "id": "m-r02-temp",
+              "observed": 238,
+              "value": 37.5
+            },
+            {
+              "available": 239,
+              "channel": "rpm",
+              "id": "m-r02-rpm",
+              "observed": 238,
+              "value": 1400.0
+            }
+          ],
+          "knowledge": 239,
+          "missing": [
+            "vibration"
+          ],
+          "tick": 240,
+          "vector": null
+        }
+      ],
+      "created_batch": false,
+      "usable_scores_from_this_entry": 0
+    },
+    "short_common_subset": {
+      "lane": "bench",
+      "epoch": 1,
+      "http_status": 200,
+      "batch_id": "batch-58ca6b89f4a87fb4f391c0be250205fa1dd5b914ddf6d77418104e9e069beeaa",
+      "size": 8
+    },
+    "catalog_check": {
+      "batch_ids_at_start": [],
+      "long_manifest_batch_id": "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55",
+      "batch_ids_before_short_replay": [
+        "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55"
+      ],
+      "batch_ids_after_short_replay": [
+        "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55"
+      ],
+      "short_replay_status": 422,
+      "short_replay_created_batch": false,
+      "rejection_created_no_batch": true,
+      "rejected_missing_rows": [
+        {
+          "asset": "spindle-2",
+          "evidence": [
+            {
+              "available": 229,
+              "channel": "temperature",
+              "id": "m-r01-temp",
+              "observed": 228,
+              "value": 41.0
+            },
+            {
+              "available": 229,
+              "channel": "rpm",
+              "id": "m-r01-rpm",
+              "observed": 228,
+              "value": 1400.0
+            }
+          ],
+          "knowledge": 230,
+          "missing": [
+            "vibration"
+          ],
+          "tick": 230,
+          "vector": null
+        },
+        {
+          "asset": "spindle-1",
+          "evidence": [
+            {
+              "available": 239,
+              "channel": "temperature",
+              "id": "m-r02-temp",
+              "observed": 238,
+              "value": 37.5
+            },
+            {
+              "available": 239,
+              "channel": "rpm",
+              "id": "m-r02-rpm",
+              "observed": 238,
+              "value": 1400.0
+            }
+          ],
+          "knowledge": 239,
+          "missing": [
+            "vibration"
+          ],
+          "tick": 240,
+          "vector": null
+        }
+      ]
+    }
+  },
+  "crosscheck": {
+    "max_abs_prob_diff_diagnostic_vs_long_batch": 0.0,
+    "max_abs_prob_diff_diagnostic_vs_short_common_batch": 0.0
+  },
+  "reviews": {
+    "long_water273": {
+      "batch": "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55",
+      "label_cutoff": 273,
+      "metrics": {
+        "accuracy": 0.8,
+        "coverage": 0.5,
+        "fn": 0,
+        "fp": 1,
+        "known": 5,
+        "log_loss": 0.384916726271401,
+        "tn": 3,
+        "tp": 1
+      },
+      "coverage": 0.5,
+      "labeled_rows": [
+        {
+          "asset": "spindle-2",
+          "tick": 230,
+          "label": {
+            "available": 233,
+            "id": "tag-r01",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.5378686345327247
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 240,
+          "label": {
+            "available": 243,
+            "id": "tag-r02",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.07963535093582098
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 250,
+          "label": {
+            "available": 253,
+            "id": "tag-r03",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.12477038866004322
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 260,
+          "label": {
+            "available": 263,
+            "id": "tag-r04",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.3000969334038666
+        },
+        {
+          "asset": "spindle-2",
+          "tick": 270,
+          "label": {
+            "available": 273,
+            "id": "tag-r05-v1",
+            "value": 0
+          },
+          "decision": 1,
+          "probability": 0.5187531482854185
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 280,
+          "label": null,
+          "decision": 1,
+          "probability": 0.5378686345327247
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 290,
+          "label": null,
+          "decision": 0,
+          "probability": 0.4421978539515353
+        },
+        {
+          "asset": "spindle-2",
+          "tick": 300,
+          "label": null,
+          "decision": 1,
+          "probability": 0.8456592971645204
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 310,
+          "label": null,
+          "decision": 1,
+          "probability": 0.9523084553982353
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 320,
+          "label": null,
+          "decision": 1,
+          "probability": 0.575713181271549
+        }
+      ]
+    },
+    "long_water330": {
+      "batch": "batch-f27b976abfe3bd631ab51c4914b811b0f9b501d193e68f9d246abba5d8ce8e55",
+      "label_cutoff": 330,
+      "metrics": {
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "known": 10,
+        "log_loss": 0.382207841625629,
+        "tn": 4,
+        "tp": 6
+      },
+      "coverage": 1.0,
+      "labeled_rows": [
+        {
+          "asset": "spindle-2",
+          "tick": 230,
+          "label": {
+            "available": 233,
+            "id": "tag-r01",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.5378686345327247
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 240,
+          "label": {
+            "available": 243,
+            "id": "tag-r02",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.07963535093582098
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 250,
+          "label": {
+            "available": 253,
+            "id": "tag-r03",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.12477038866004322
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 260,
+          "label": {
+            "available": 263,
+            "id": "tag-r04",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.3000969334038666
+        },
+        {
+          "asset": "spindle-2",
+          "tick": 270,
+          "label": {
+            "available": 296,
+            "id": "tag-r05-v2",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.5187531482854185
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 280,
+          "label": {
+            "available": 285,
+            "id": "tag-r06",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.5378686345327247
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 290,
+          "label": {
+            "available": 293,
+            "id": "tag-r07",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.4421978539515353
+        },
+        {
+          "asset": "spindle-2",
+          "tick": 300,
+          "label": {
+            "available": 303,
+            "id": "tag-r08",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.8456592971645204
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 310,
+          "label": {
+            "available": 313,
+            "id": "tag-r09",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.9523084553982353
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 320,
+          "label": {
+            "available": 323,
+            "id": "tag-r10",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.575713181271549
+        }
+      ]
+    },
+    "short_common_water330": {
+      "batch": "batch-58ca6b89f4a87fb4f391c0be250205fa1dd5b914ddf6d77418104e9e069beeaa",
+      "label_cutoff": 330,
+      "metrics": {
+        "accuracy": 0.875,
+        "coverage": 1.0,
+        "fn": 0,
+        "fp": 1,
+        "known": 8,
+        "log_loss": 0.3578341081732521,
+        "tn": 2,
+        "tp": 5
+      },
+      "coverage": 1.0,
+      "labeled_rows": [
+        {
+          "asset": "spindle-3",
+          "tick": 250,
+          "label": {
+            "available": 253,
+            "id": "tag-r03",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.1487824758306966
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 260,
+          "label": {
+            "available": 263,
+            "id": "tag-r04",
+            "value": 0
+          },
+          "decision": 0,
+          "probability": 0.35429702800019586
+        },
+        {
+          "asset": "spindle-2",
+          "tick": 270,
+          "label": {
+            "available": 296,
+            "id": "tag-r05-v2",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.5907449075721862
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 280,
+          "label": {
+            "available": 285,
+            "id": "tag-r06",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.6181474339470351
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 290,
+          "label": {
+            "available": 293,
+            "id": "tag-r07",
+            "value": 0
+          },
+          "decision": 1,
+          "probability": 0.5111554229554258
+        },
+        {
+          "asset": "spindle-2",
+          "tick": 300,
+          "label": {
+            "available": 303,
+            "id": "tag-r08",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.8943133844433995
+        },
+        {
+          "asset": "spindle-3",
+          "tick": 310,
+          "label": {
+            "available": 313,
+            "id": "tag-r09",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.9706333191362161
+        },
+        {
+          "asset": "spindle-1",
+          "tick": 320,
+          "label": {
+            "available": 323,
+            "id": "tag-r10",
+            "value": 1
+          },
+          "decision": 1,
+          "probability": 0.6706189863366697
+        }
+      ]
+    }
+  }
+}

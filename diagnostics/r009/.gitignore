@@ -1,0 +1,4 @@
+# R009 运行期产物：数据库与服务日志由 run.sh/build.py 重建，不入库
+work/
+__pycache__/
+*.pyc

@@ -1,0 +1,57 @@
+{
+  "details": {
+    "rows": [
+      {
+        "asset": "spindle-2",
+        "evidence": [
+          {
+            "available": 229,
+            "channel": "temperature",
+            "id": "m-r01-temp",
+            "observed": 228,
+            "value": 41.0
+          },
+          {
+            "available": 229,
+            "channel": "rpm",
+            "id": "m-r01-rpm",
+            "observed": 228,
+            "value": 1400.0
+          }
+        ],
+        "knowledge": 230,
+        "missing": [
+          "vibration"
+        ],
+        "tick": 230,
+        "vector": null
+      },
+      {
+        "asset": "spindle-1",
+        "evidence": [
+          {
+            "available": 239,
+            "channel": "temperature",
+            "id": "m-r02-temp",
+            "observed": 238,
+            "value": 37.5
+          },
+          {
+            "available": 239,
+            "channel": "rpm",
+            "id": "m-r02-rpm",
+            "observed": 238,
+            "value": 1400.0
+          }
+        ],
+        "knowledge": 239,
+        "missing": [
+          "vibration"
+        ],
+        "tick": 240,
+        "vector": null
+      }
+    ]
+  },
+  "error": "有请求缺少可见通道，全批未发出评分"
+}
