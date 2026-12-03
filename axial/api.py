@@ -13,6 +13,8 @@ ACTIONS = {
     "/api/datasets": (datasets.freeze, True),
     "/api/train": (training.start, True),
     "/api/advance": (training.advance, True),
+    "/api/fork": (training.fork, True),
+    "/api/replay": (training.replay, False),
     "/api/models": (models.register, True),
     "/api/publish": (promotion.publish, True),
     "/api/restore": (partial(promotion.publish, restore=True), True),

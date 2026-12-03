@@ -10,9 +10,11 @@ export const stages = {
     datasets: ["冻结训练数据集", "切分刻度划分训练和留出区，先从样例填入显式样本列表。", (d, c) => ({name: "spindle-trial", contract: latest(c, "contract"), split: d?.split ?? 130, label_cutoff: d?.label_cutoff ?? 200, samples: d?.samples ?? []})],
   },
   training: {
-    train: ["建立训练计划", "使用已冻结数据的训练区计算归一化参数。", (_, c) => ({dataset: latest(c, "dataset"), steps: 120, rate: 0.15, threshold: 0.5})],
+    train: ["建立训练计划", "使用已冻结数据的训练区计算归一化参数；可选 schedule 安排多段学习率。", (_, c) => ({dataset: latest(c, "dataset"), steps: 120, rate: 0.15, threshold: 0.5})],
     advance: ["推进训练", "用当前游标推进。多次推进或一次完成的结果一致。", (_, c) => {const run = c?.run.find((row) => row.state !== "complete"); return {run: run?.id ?? "", expected_cursor: run?.cursor ?? 0, count: 120};}],
-    models: ["登记模型", "登记完成训练的运行，保留留出评估和编码参数。", (_, c) => ({run: c?.run.find((row) => row.state === "complete")?.id ?? ""})],
+    fork: ["派生分叉运行", "从已完成父运行指定已走过的步数分叉；省略 rate 沿用父学习率安排，携带 rate 则从分叉步起换学习率。", (_, c) => {const run = c?.run.find((row) => row.state === "complete"); return {parent: run?.id ?? "", at: 40, steps: 80};}],
+    replay: ["重建训练前缀", "确定性重算已走过步数的权重，并返回逐段血缘依据；祖先缺失时说明证据不足。", (_, c) => ({run: latest(c, "run"), step: 40})],
+    models: ["登记模型", "登记完成训练的运行，保留留出评估、编码参数和可追查的训练前缀。", (_, c) => ({run: c?.run.find((row) => row.state === "complete")?.id ?? ""})],
     publish: ["发布模型", "通道准确率要求与本次预期发布代同时生效。", (_, c) => ({lane, expected: epoch(c), model: latest(c, "model")})],
     restore: ["回退发布", "使用通道历史中的某一代创建新的发布代。", (_, c) => ({lane, expected: epoch(c), epoch: 1})],
   },

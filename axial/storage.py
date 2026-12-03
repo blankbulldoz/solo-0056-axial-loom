@@ -14,7 +14,7 @@ class Storage:
 
     @contextmanager
     def transaction(self, *, write=False):
-        db = sqlite3.connect(self.path, timeout=10, autocommit=True)
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")

@@ -19,8 +19,30 @@ def begin(call, dataset, *, threshold=0.5):
     return call("/api/train", {"dataset": dataset["id"], "steps": 120, "rate": 0.15, "threshold": threshold})
 
 
+def begin_scheduled(call, dataset, steps, rate, schedule, *, threshold=0.5):
+    return call("/api/train", {"dataset": dataset["id"], "steps": steps, "rate": rate,
+                               "threshold": threshold, "schedule": schedule})
+
+
 def advance(call, run, count):
     return call("/api/advance", {"run": run["id"], "expected_cursor": run["cursor"], "count": count})
+
+
+def fork(call, parent, at, steps, *, rate=None, threshold=None):
+    payload = {"parent": parent["id"], "at": at, "steps": steps}
+    if rate is not None:
+        payload["rate"] = rate
+    if threshold is not None:
+        payload["threshold"] = threshold
+    return call("/api/fork", payload)
+
+
+def replay(call, run, step):
+    return call("/api/replay", {"run": run["id"], "step": step})
+
+
+def train(call, dataset, *, steps=120, rate=0.15, threshold=0.5):
+    return advance(call, begin(call, dataset, threshold=threshold), steps)
 
 
 def model(call, dataset, *, threshold=0.5):
