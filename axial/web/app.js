@@ -75,15 +75,16 @@ byId("demo").addEventListener("click", async (event) => {
   button.disabled = true;
   try {
     demo ??= await request("demo-inputs");
-    const signals = await request("signals", {signals: demo.signals});
-    const tags = await request("labels", {labels: demo.labels});
+    const paired = await request("demo-paired");
+    const signals = await request("signals", {signals: [...demo.signals, ...paired.signals]});
+    const tags = await request("labels", {labels: [...demo.labels, ...paired.labels]});
     const contract = await request("contracts", demo.contract);
     await refresh();
     selectStage("signals");
     operation.value = "datasets";
     fill();
     payload.value = JSON.stringify({...JSON.parse(payload.value), contract: contract.id}, null, 2);
-    show("演示输入已就绪，可以冻结数据集。", {inserted: signals.inserted + tags.inserted});
+    show("演示输入已就绪：先冻结训练集，再按配对审核流程比较候选与现行。", {inserted: signals.inserted + tags.inserted});
   } catch (error) { show(error.message, error.data ?? null, true); }
   finally { button.disabled = false; }
 });

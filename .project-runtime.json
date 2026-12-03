@@ -44,8 +44,20 @@
       "command": "python3 -m examples.walkthrough rollout"
     },
     {
+      "workflow_id": "evidence",
+      "command": "python3 -m examples.walkthrough evidence"
+    },
+    {
       "workflow_id": "restore",
       "command": "python3 -m examples.walkthrough restore"
+    },
+    {
+      "workflow_id": "stale",
+      "command": "python3 -m examples.walkthrough stale"
+    },
+    {
+      "workflow_id": "fallback",
+      "command": "python3 -m examples.walkthrough fallback"
     },
     {
       "workflow_id": "serving",

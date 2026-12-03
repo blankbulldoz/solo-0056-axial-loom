@@ -71,12 +71,13 @@
     },
     {
       "id": "activation",
-      "name": "拥有模型制品和通道发布代历史",
-      "responsibility": "拥有模型制品和通道发布代历史",
+      "name": "拥有模型制品、配对发布证据和通道发布代历史",
+      "responsibility": "拥有模型制品、配对发布证据和通道发布代历史",
       "files": [
         "axial/models.py",
         "axial/lanes.py",
-        "axial/promotion.py"
+        "axial/promotion.py",
+        "axial/evidence.py"
       ]
     },
     {
@@ -249,6 +250,25 @@
       "verification": "python3 -m examples.walkthrough rollout"
     },
     {
+      "id": "evidence",
+      "name": "比较候选与现行并生成发布证据",
+      "entry": "POST /api/evidence · GET /api/release-audit/{lane}/{epoch}",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "optimizer",
+        "activation",
+        "operations"
+      ],
+      "steps": [
+        "POST /api/evidence · GET /api/release-audit/{lane}/{epoch}",
+        "核对结果：同一冻结评估集上分别统计共同行质量与覆盖变化"
+      ],
+      "success": "同一冻结评估集上分别统计共同行质量与覆盖变化",
+      "failure": "配对样本不足、覆盖损失超界或旧证据失效时拒绝",
+      "verification": "python3 -m examples.walkthrough paired"
+    },
+    {
       "id": "restore",
       "name": "回退到同通道历史并延续发布代",
       "entry": "POST /api/restore",
@@ -265,6 +285,42 @@
       "success": "创建新发布代且原评分身份保留",
       "failure": "未知代报错",
       "verification": "python3 -m examples.walkthrough restore"
+    },
+    {
+      "id": "stale",
+      "name": "审核后他人先发布使旧证据失效",
+      "entry": "POST /api/publish · GET /api/release-audit/{lane}/{epoch}",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "activation",
+        "operations"
+      ],
+      "steps": [
+        "POST /api/publish · GET /api/release-audit/{lane}/{epoch}",
+        "核对结果：旧证据被拒绝并保留当初分母"
+      ],
+      "success": "旧证据被拒绝并保留当初分母",
+      "failure": "审核后发布其他版本，旧证据不再适用于新现行代",
+      "verification": "python3 -m examples.walkthrough stale"
+    },
+    {
+      "id": "fallback",
+      "name": "回退沿用被恢复代的证据身份",
+      "entry": "POST /api/restore · GET /api/release-audit/{lane}/{epoch}",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "activation",
+        "operations"
+      ],
+      "steps": [
+        "POST /api/restore · GET /api/release-audit/{lane}/{epoch}",
+        "核对结果：新发布代沿用旧代证据且历史比较仍可回查"
+      ],
+      "success": "新发布代沿用旧代证据且历史比较仍可回查",
+      "failure": "未知代报错且不产生新发布代",
+      "verification": "python3 -m examples.walkthrough fallback"
     },
     {
       "id": "serving",

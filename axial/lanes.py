@@ -13,6 +13,13 @@ def parse(value):
 
 
 def lookup(db, lane, epoch=None):
+    """A release record plus the identity of the comparison that admitted it.
+
+    ``evidence`` is the audit holding the exact evaluation samples, features
+    and label revisions a replacement was approved on. ``None`` means the
+    release was admitted without a comparison: an empty-lane first release,
+    or a restore that re-activates an earlier generation.
+    """
     if epoch is None:
         row = db.execute("SELECT * FROM releases WHERE lane=? ORDER BY epoch DESC LIMIT 1", (lane,)).fetchone()
     else:

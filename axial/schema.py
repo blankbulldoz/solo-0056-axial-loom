@@ -15,6 +15,11 @@ CREATE TABLE IF NOT EXISTS artifacts (
 );
 CREATE TABLE IF NOT EXISTS releases (
     lane TEXT NOT NULL, epoch INTEGER NOT NULL, model TEXT NOT NULL, restored_from INTEGER,
+    evidence TEXT,
     PRIMARY KEY(lane, epoch)
+);
+CREATE TABLE IF NOT EXISTS evidence_bindings (
+    evidence TEXT NOT NULL, lane TEXT NOT NULL, epoch INTEGER NOT NULL,
+    PRIMARY KEY(evidence, lane, epoch)
 );
 """

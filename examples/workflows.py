@@ -1,4 +1,4 @@
-from .lifecycle import advance, begin, detail, freeze, infer, model, publish, setup
+from .lifecycle import advance, begin, compare, detail, freeze, infer, model, paired_setup, publish, replay, setup, train_model
 
 
 def ingest(call):
@@ -38,7 +38,7 @@ def snapshot(call):
     seed, encoding = setup(call)
     fixed, request = freeze(call, seed, encoding)
     updated = call("/api/datasets", {**request, "label_cutoff": 204})
-    assert fixed["counts"] == {"train": 11, "holdout": 7, "excluded": 0}
+    assert fixed["counts"] == {"train": 11, "holdout": 7, "evaluation": 0, "excluded": 0}
     assert fixed["rows"][14]["label"]["value"] == 0 and updated["rows"][14]["label"]["value"] == 1
     assert detail(call, "dataset", fixed) == fixed
     call("/api/datasets", {**request, "label_cutoff": 22}, expected=422)
@@ -100,9 +100,10 @@ def restore(call):
     dataset, _ = freeze(call, seed, encoding)
     first = publish(call, model(call, dataset), 0)
     old_batch = infer(call, seed)
-    second = publish(call, model(call, dataset, threshold=0.65), first["epoch"])
+    second = call("/api/restore", {"lane": "line", "epoch": first["epoch"], "expected": first["epoch"]})
+    assert second["model"] == first["model"] and second["restored_from"] == 1 and second["epoch"] == 2
     call("/api/restore", {"lane": "line", "epoch": 99, "expected": second["epoch"]}, expected=404)
-    restored = call("/api/restore", {"lane": "line", "epoch": first["epoch"], "expected": second["epoch"]})
+    restored = call("/api/restore", {"lane": "line", "epoch": 1, "expected": second["epoch"]})
     assert restored["model"] == first["model"] and restored["restored_from"] == 1 and restored["epoch"] == 3
     assert detail(call, "batch", old_batch)["release"]["epoch"] == 1
     assert infer(call, seed, 3)["rows"] == old_batch["rows"]
@@ -148,6 +149,74 @@ def experience(call):
     print("工作台：三个操作阶段及静态资源、演示输入和未知入口可访问")
 
 
+def evidence(call):
+    """Audit two candidates that both score 1.0 on their own holdout."""
+    seed, contracts, frozen = paired_setup(call)
+    evaluation = frozen("frozen-eval", "long", seed["evaluation"], purpose="evaluation", cutoff=1000)
+    live = train_model(call, frozen("live-train", "long", seed["training"], cutoff=seed["revision_cutoff"]))
+    narrow = train_model(call, frozen("narrow-train", "narrow", seed["training"]))
+    revised = train_model(call, frozen("revised-train", "long", seed["training"]))
+    assert {item["validation"]["accuracy"] for item in (live, narrow, revised)} == {1.0}
+    assert publish(call, live, 0)["epoch"] == 1
+    skinny = compare(call, narrow, evaluation)
+    better = compare(call, revised, evaluation)
+    assert skinny["approved"] is False and better["approved"] is True
+    assert [check["code"] for check in skinny["checks"] if not check["passed"]] == ["coverage_loss", "correct_lost"]
+    assert skinny["coverage_loss"] > better["coverage_loss"] == 0.0
+    assert skinny["counts"]["paired"] < better["counts"]["paired"]
+    assert skinny["metrics"]["candidate"]["accuracy"] > better["metrics"]["candidate"]["accuracy"]
+    call("/api/publish", {"lane": "line", "model": narrow["id"], "expected": 1, "evidence": skinny["id"]}, expected=422)
+    call("/api/publish", {"lane": "line", "model": revised["id"], "expected": 1}, expected=409)
+    call("/api/publish", {"lane": "line", "model": revised["id"], "expected": 1, "evidence": better["id"]})
+    print("配对：两个候选自身留出均为 1.0；窄窗口丢 3 行含 2 行正确而被拦，修订候选配对增益被放行")
+
+
+def stale(call):
+    """An approved audit stops applying once somebody publishes another version."""
+    seed, contracts, frozen = paired_setup(call)
+    evaluation = frozen("frozen-eval", "long", seed["evaluation"], purpose="evaluation", cutoff=1000)
+    live = publish(call, train_model(call, frozen("live-train", "long", seed["training"],
+                                                   cutoff=seed["revision_cutoff"])), 0)
+    first = train_model(call, frozen("revised-one", "long", seed["training"]))
+    # A different artifact from the same corpus training: a second run is a
+    # distinct identity even with equal weights.
+    second = train_model(call, frozen("revised-two", "long", seed["training"]))
+    approved = compare(call, first, evaluation)
+    assert approved["approved"] is True
+    other = compare(call, second, evaluation)
+    assert other["approved"] is True
+    call("/api/publish", {"lane": "line", "model": second["id"], "expected": live["epoch"],
+                          "evidence": other["id"]})
+    stale_error = call("/api/publish", {"lane": "line", "model": first["id"], "expected": 2,
+                                        "evidence": approved["id"]}, expected=409)
+    assert stale_error["details"]["evidence"]["epoch"] == live["epoch"]
+    assert stale_error["details"]["current"]["epoch"] == 2
+    audit = replay(call, "line", 2)
+    assert audit["audit"]["mode"] == "paired"
+    assert audit["audit"]["counts"]["labeled"] == other["counts"]["labeled"]
+    assert audit["audit"]["evaluation"]["dataset"] == evaluation["id"]
+    assert audit["audit"]["bindings"] == [{"lane": "line", "epoch": 2}]
+    assert replay(call, "line", 1)["audit"]["mode"] == "unpaired"
+    print("失效：审核后又发布另一版，旧证据被拒并指出当初比较代；回查发布代 2 仍见当时分母")
+
+
+def fallback(call):
+    """Restore keeps its prior-epoch evidence identity instead of a new audit."""
+    seed, contracts, frozen = paired_setup(call)
+    evaluation = frozen("frozen-eval", "long", seed["evaluation"], purpose="evaluation", cutoff=1000)
+    live = train_model(call, frozen("live-train", "long", seed["training"], cutoff=seed["revision_cutoff"]))
+    revised = train_model(call, frozen("revised-train", "long", seed["training"]))
+    assert publish(call, live, 0)["epoch"] == 1
+    audit = compare(call, revised, evaluation)
+    second = call("/api/publish", {"lane": "line", "model": revised["id"], "expected": 1, "evidence": audit["id"]})
+    restored = call("/api/restore", {"lane": "line", "epoch": 1, "expected": second["epoch"]})
+    assert restored["model"] == live["id"] and restored["restored_from"] == 1 and restored["epoch"] == 3
+    assert restored["evidence"] is None
+    assert replay(call, "line", 3)["audit"]["reason"] == "restore"
+    assert replay(call, "line", 2)["audit"]["evidence"] == audit["id"]
+    print("回退：代 3 重新引用代 1 模型并沿用其无比较证据状态；代 2 的比较记录仍可回查")
+
+
 CHECKS = {"ingest": ingest, "contract": contract, "probe": probe, "snapshot": snapshot, "start": start,
           "register": register, "rollout": rollout, "restore": restore, "serving": serving, "review": review,
-          "experience": experience}
+          "experience": experience, "evidence": evidence, "stale": stale, "fallback": fallback}
