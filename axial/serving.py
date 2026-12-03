@@ -1,4 +1,4 @@
-from . import artifacts, features, lanes, prediction, samples
+from . import artifacts, features, lanes, prediction, samples, signals
 from .faults import Rejected
 from .wire import integer, obj
 
@@ -20,4 +20,4 @@ def infer(db, payload):
         raise Rejected("有请求缺少可见通道，全批未发出评分", details={"rows": missing})
     result = [{**row, **prediction.compute(model, row["vector"])} for row in encoded]
     return artifacts.seal(db, "batch", {"release": release, "contract": contract["id"], "rows": result,
-                                        "size": len(result)})
+                                        "size": len(result), "signal_watermark": signals.latest_seq(db)})

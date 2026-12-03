@@ -19,6 +19,7 @@ export const stages = {
   serving: {
     infer: ["发出一批评分", "全批使用同一发布代。任一行缺少必需通道时整批拒绝。", (d, c) => ({lane, expected: epoch(c), samples: d?.evidence_samples ?? [sample]})],
     review: ["按标签水位评估", "只读取原评分，按指定水位选择当时可见的标签修订。", (_, c) => ({batch: latest(c, "batch"), label_cutoff: 183})],
+    previews: ["到达时间更正预览", "给出观测编号与更正后的到达刻度，重放受影响的已发批次；旧证据不会被改写，快照后导入的观测不进入反事实。", (_, c) => ({signal: c?.preview?.[0] ? "" : "late-tilt", new_available: 19})],
   },
 };
 

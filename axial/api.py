@@ -1,7 +1,7 @@
 from functools import partial
 
-from . import (catalog, contracts, datasets, demo_data, features, labels, models, promotion, reconcile, serving, signals,
-               training)
+from . import (catalog, contracts, datasets, demo_data, features, labels, models, previews, promotion, reconcile,
+               serving, signals, training)
 from .faults import Rejected
 
 
@@ -18,6 +18,7 @@ ACTIONS = {
     "/api/restore": (partial(promotion.publish, restore=True), True),
     "/api/infer": (serving.infer, True),
     "/api/review": (reconcile.evaluate, True),
+    "/api/previews": (previews.preview, True),
 }
 
 

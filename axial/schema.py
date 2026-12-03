@@ -1,7 +1,8 @@
 DDL = """
 CREATE TABLE IF NOT EXISTS signals (
     id TEXT PRIMARY KEY, asset TEXT NOT NULL, channel TEXT NOT NULL,
-    observed INTEGER NOT NULL, available INTEGER NOT NULL, value REAL NOT NULL
+    observed INTEGER NOT NULL, available INTEGER NOT NULL, value REAL NOT NULL,
+    seq INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS signal_time ON signals(asset, channel, observed DESC, available DESC, id DESC);
 CREATE TABLE IF NOT EXISTS labels (

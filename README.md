@@ -24,14 +24,16 @@ python3 -m axial --port 8756 --db axial-state.sqlite3
 | 新建计划和推进游标 | `POST /api/train` · `POST /api/advance` |
 | 登记制品、发布及回退 | `POST /api/models` · `POST /api/publish` · `POST /api/restore` |
 | 发出评分、复核历史批次 | `POST /api/infer` · `POST /api/review` |
+| 到达时间更正预览 | `POST /api/previews` |
 
-请求体使用 JSON。可在浏览器的操作区选择接口查看示例，也可以读取 `examples/lifecycle.py` 的公开调用流程。`409` 表示记录内容、预期发布代或训练游标冲突，`422` 表示输入或领域条件未满足。
+到达时间更正预览只读取已封存的推理批次，不改写任何历史证据。请求给出观测编号和更正后的到达刻度，预览按每条候选行原先的采样刻度、知晓刻度与实际发分模型重放，区分观测证据变化、概率变化、决策翻转和变为缺输入。批次封存时记录信号摄入水位，评分快照之后才导入却声称早已到达的观测不会进入反事实，而是在逐行依据中列为被挡回的后补观测；早于水位机制封存的旧批次只确认结构级事实，无法排除顶替时结论标为未知。预览本身按内容身份封存，可在历史记录中打开复核。
 
 ## 验证
 
 ```bash
 python3 -m compileall -q axial examples
 python3 -m examples.walkthrough all
+python3 -m examples.correction
 ```
 
-核验从临时数据库启动真实服务，访问 HTTP 接口，包含成功和拒绝路径。也可单独执行 `probe`、`resume`、`restore`、`serving`、`review` 等工作流。自动化测试套件暂缓。
+核验从临时数据库启动真实服务，访问 HTTP 接口，包含成功和拒绝路径。也可单独执行 `probe`、`resume`、`restore`、`serving`、`review` 等工作流。`examples.correction` 覆盖迟到振动挤入、同发生时点同值退出、后补观测隔离、变为缺输入、无水位旧批次的未知结论以及无关批次不放大重编码范围。自动化测试套件暂缓。
