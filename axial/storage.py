@@ -14,7 +14,12 @@ class Storage:
 
     @contextmanager
     def transaction(self, *, write=False):
-        db = sqlite3.connect(self.path, timeout=10, autocommit=True)
+        # Python 3.12 accepts autocommit; on 3.11 use isolation_level=None
+        # to get the same explicit-BEGIN behavior the context relies on.
+        try:
+            db = sqlite3.connect(self.path, timeout=10, autocommit=True)
+        except TypeError:
+            db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")

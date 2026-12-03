@@ -28,6 +28,7 @@ def endpoint(database):
                     raise RuntimeError(f"{path}: HTTP {response.status}, 预期 {expected}，响应 {result}")
                 return result
 
+        call.origin = origin
         try:
             yield call
         finally:

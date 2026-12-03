@@ -7,6 +7,7 @@ summaries = {
     "contract": ("name", "channels"), "dataset": ("name", "contract", "counts"),
     "run": ("dataset", "cursor", "steps", "state"), "model": ("contract", "threshold", "validation"),
     "batch": ("release", "size"), "review": ("batch", "label_cutoff", "metrics"),
+    "queue_batch": ("lane", "size", "reason", "counts", "releases"),
 }
 
 

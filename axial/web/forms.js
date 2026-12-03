@@ -18,6 +18,7 @@ export const stages = {
   },
   serving: {
     infer: ["发出一批评分", "全批使用同一发布代。任一行缺少必需通道时整批拒绝。", (d, c) => ({lane, expected: epoch(c), samples: d?.evidence_samples ?? [sample]})],
+    score: ["单样本排队评分", "提交一个样本和等待预算（毫秒，1–60000）。重叠请求由服务端合批；以受理时的发布代为钉扎身份，缺值或超时只影响本单。", (d, c) => ({lane, sample: d?.evidence_samples?.[0] ?? sample, budget_ms: 1500, expected: epoch(c)})],
     review: ["按标签水位评估", "只读取原评分，按指定水位选择当时可见的标签修订。", (_, c) => ({batch: latest(c, "batch"), label_cutoff: 183})],
   },
 };

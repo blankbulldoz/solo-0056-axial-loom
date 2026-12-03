@@ -1,4 +1,76 @@
 from .lifecycle import advance, begin, detail, freeze, infer, model, publish, setup
+from .queue_client import outcome_of, score_concurrent
+
+
+#: 只含两个通道的设备，用于同批缺值但保留已有证据的核验。
+GAP_SIGNALS = [
+    {"id": "queue-gap-vibration", "asset": "gap-queue", "channel": "vibration",
+     "observed": 98, "available": 99, "value": 1.25},
+    {"id": "queue-gap-temperature", "asset": "gap-queue", "channel": "temperature",
+     "observed": 99, "available": 99, "value": 41.0},
+]
+
+
+def queue(call):
+    seed, encoding = setup(call)
+    dataset, _ = freeze(call, seed, encoding)
+    artifact = model(call, dataset)
+    first = publish(call, artifact, 0)
+    call("/api/signals", {"signals": GAP_SIGNALS})
+    samples = seed["evidence_samples"]
+    jobs = [{"lane": "line", "sample": samples[i % len(samples)], "budget_ms": 2000}
+            for i in range(len(samples))]
+    jobs += [
+        {"lane": "line", "sample": {"asset": "missing-asset", "tick": 160}, "budget_ms": 2000},
+        {"lane": "line", "sample": {"asset": "gap-queue", "tick": 100}, "budget_ms": 2000},
+    ]
+    outcomes = score_concurrent(call.origin, jobs)
+    assert all(item is not None for item in outcomes), "排队请求未在保护时间内返回"
+
+    scored, missing = [], []
+    for status, body in outcomes:
+        kind = outcome_of(status, body)
+        if kind == "scored":
+            assert status == 200
+            scored.append(body)
+        elif kind == "missing":
+            assert status == 422
+            missing.append(body["details"])
+        else:
+            raise AssertionError(f"排队请求出现未预期结果 {kind}: {body}")
+    assert len(scored) == 4 and len(missing) == 2
+
+    by_sample = {(row["asset"], row["tick"]): row for row in infer(call, seed)["rows"]}
+    for body in scored:
+        assert body["release"]["epoch"] == first["epoch"] and body["release"]["model"] == first["model"]
+        assert len(body["evidence"]) == 3 and body["batch_id"].startswith("batch-")
+        assert body["dispatch_id"].startswith("queue_batch-")
+        reference = by_sample[(body["asset"], body["tick"])]
+        assert body["probability"] == reference["probability"] and body["decision"] == reference["decision"]
+        saved = detail(call, "batch", {"id": body["batch_id"]})
+        assert saved["release"]["epoch"] == 1 and saved["rows"][0]["probability"] == body["probability"]
+
+    unknown = next(item for item in missing if item["asset"] == "missing-asset")
+    gap = next(item for item in missing if item["asset"] == "gap-queue")
+    assert unknown["missing"] == ["vibration", "temperature", "rpm"] and unknown["evidence"] == []
+    assert gap["missing"] == ["rpm"] and [row["channel"] for row in gap["evidence"]] == ["vibration", "temperature"]
+
+    status = call("/api/queue")
+    queue_stats = status["queue"]
+    assert queue_stats["accepted"] == 6 and queue_stats["rounds"] == 1
+    assert queue_stats["outcomes"] == {"scored": 4, "missing": 2, "timeout": 0, "error": 0}
+    assert queue_stats["pending_total"] == 0
+    dispatch_summary = next(item for item in status["dispatches"] if item["size"] == 6)
+    dispatch = detail(call, "queue_batch", {"id": dispatch_summary["id"]})
+    assert dispatch["reason"] == "deadline" and len(dispatch["tickets"]) == 6
+    assert dispatch["counts"] == {"scored": 4, "missing": 2, "timeout": 0, "error": 0}
+    assert dispatch["groups"] == [{"lane": "line", "epoch": 1, "model": first["model"], "tickets": 4}]
+    ticket_ids = set()
+    for _status, body in outcomes:
+        ticket = body if body.get("outcome") == "scored" else body.get("details", {})
+        ticket_ids.add(ticket["ticket"])
+    assert {ticket["ticket"] for ticket in dispatch["tickets"]} == ticket_ids
+    print("排队：6 个重叠单样本由服务端合并为 1 轮（4 评分 / 2 缺值），各自取回发布代与证据；/api/infer 仍整批成败")
 
 
 def ingest(call):
@@ -149,5 +221,5 @@ def experience(call):
 
 
 CHECKS = {"ingest": ingest, "contract": contract, "probe": probe, "snapshot": snapshot, "start": start,
-          "register": register, "rollout": rollout, "restore": restore, "serving": serving, "review": review,
-          "experience": experience}
+          "register": register, "rollout": rollout, "restore": restore, "serving": serving,
+          "queue": queue, "review": review, "experience": experience}
