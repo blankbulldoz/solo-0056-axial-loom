@@ -1,4 +1,4 @@
-from . import artifacts, lanes
+from . import artifacts, lanes, migrations
 from .faults import Rejected
 from .wire import token
 
@@ -6,12 +6,14 @@ from .wire import token
 summaries = {
     "contract": ("name", "channels"), "dataset": ("name", "contract", "counts"),
     "run": ("dataset", "cursor", "steps", "state"), "model": ("contract", "threshold", "validation"),
-    "batch": ("release", "size"), "review": ("batch", "label_cutoff", "metrics"),
+    "batch": ("release", "size", "scored", "rejected"), "review": ("batch", "label_cutoff", "metrics"),
 }
 
 
 def index(db):
-    return {"lanes": lanes.overview(db), **{kind: artifacts.recent(db, kind, keys) for kind, keys in summaries.items()}}
+    return {"lanes": lanes.overview(db), "migrations": migrations.overview(db),
+            **{kind: artifacts.recent(db, kind, keys) for kind, keys in summaries.items()}}
+
 
 
 def detail(db, kind, key):

@@ -17,4 +17,10 @@ CREATE TABLE IF NOT EXISTS releases (
     lane TEXT NOT NULL, epoch INTEGER NOT NULL, model TEXT NOT NULL, restored_from INTEGER,
     PRIMARY KEY(lane, epoch)
 );
+CREATE TABLE IF NOT EXISTS migrations (
+    lane TEXT NOT NULL, asset TEXT NOT NULL, generation INTEGER NOT NULL,
+    contract TEXT NOT NULL, release_epoch INTEGER NOT NULL, withdrawn_epoch INTEGER,
+    PRIMARY KEY(lane, asset, generation)
+);
+CREATE INDEX IF NOT EXISTS migration_active ON migrations(lane, asset, generation);
 """

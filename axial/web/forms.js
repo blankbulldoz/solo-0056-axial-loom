@@ -15,9 +15,11 @@ export const stages = {
     models: ["登记模型", "登记完成训练的运行，保留留出评估和编码参数。", (_, c) => ({run: c?.run.find((row) => row.state === "complete")?.id ?? ""})],
     publish: ["发布模型", "通道准确率要求与本次预期发布代同时生效。", (_, c) => ({lane, expected: epoch(c), model: latest(c, "model")})],
     restore: ["回退发布", "使用通道历史中的某一代创建新的发布代。", (_, c) => ({lane, expected: epoch(c), epoch: 1})],
+    migrations: ["登记设备切换", "把指定设备切到带计数绑定的现行契约；回落目标自动钉在切换前发布代。", (_, c) => ({lane, expected: epoch(c), contract: latest(c, "contract"), assets: ["spindle-1"]})],
+    withdraw: ["撤回设备切换", "停用进行中的切换并发布一代切换前模型；历史批次证据不变。", (_, c) => ({lane, expected: epoch(c)})],
   },
   serving: {
-    infer: ["发出一批评分", "全批使用同一发布代。任一行缺少必需通道时整批拒绝。", (d, c) => ({lane, expected: epoch(c), samples: d?.evidence_samples ?? [sample]})],
+    infer: ["发出一批评分", "切换期同一批可按设备走新版、回落旧版或给出可解释拒绝。", (d, c) => ({lane, expected: epoch(c), samples: d?.evidence_samples ?? [sample]})],
     review: ["按标签水位评估", "只读取原评分，按指定水位选择当时可见的标签修订。", (_, c) => ({batch: latest(c, "batch"), label_cutoff: 183})],
   },
 };

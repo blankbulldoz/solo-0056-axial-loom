@@ -27,3 +27,18 @@ def latest(db, asset, channel, lower, tick, knowledge):
         "ORDER BY observed DESC, available DESC, id DESC LIMIT 1",
         (asset, channel, lower, tick, knowledge),
     ).fetchone()
+
+
+def pair_at(db, asset, channel, observed, knowledge):
+    """Pick the latest revision of one channel whose event time matches exactly.
+
+    Calibration offsets belong to the measurement instant of the raw count they
+    accompany, so the offset is joined on an equal observed tick, while its own
+    arrival time still has to be visible at the knowledge cutoff.
+    """
+    return db.execute(
+        "SELECT id, observed, available, value FROM signals "
+        "WHERE asset=? AND channel=? AND observed=? AND available<=? "
+        "ORDER BY available DESC, id DESC LIMIT 1",
+        (asset, channel, observed, knowledge),
+    ).fetchone()

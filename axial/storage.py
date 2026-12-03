@@ -1,8 +1,13 @@
 import sqlite3
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 
 from .schema import DDL
+
+# Python 3.12 exposes the PEP 249 autocommit attribute directly; older releases
+# emulate the same connection mode through isolation_level=None.
+CONNECT_KW = {"autocommit": True} if sys.version_info >= (3, 12) else {"isolation_level": None}
 
 
 class Storage:
@@ -14,7 +19,7 @@ class Storage:
 
     @contextmanager
     def transaction(self, *, write=False):
-        db = sqlite3.connect(self.path, timeout=10, autocommit=True)
+        db = sqlite3.connect(self.path, timeout=10, **CONNECT_KW)
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")

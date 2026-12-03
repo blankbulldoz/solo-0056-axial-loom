@@ -3,6 +3,7 @@ import {labels, renderCatalog, renderResult} from "/views.js";
 
 const byId = (id) => document.getElementById(id);
 const operation = byId("operation"), payload = byId("payload"), message = byId("message");
+const endpointFor = (value) => (value === "withdraw" ? "migrations/withdraw" : value);
 let stage = "signals", catalog = null, demo = null, result = null;
 
 async function request(path, input) {
@@ -64,7 +65,7 @@ byId("command").addEventListener("submit", async (event) => {
     try { input = JSON.parse(payload.value); }
     catch { throw new Error("请求内容需要是有效的 JSON。"); }
     const selected = operation.value;
-    show(`${stages[stage][selected][0]}完成`, await request(selected, input));
+    show(`${stages[stage][selected][0]}完成`, await request(endpointFor(selected), input));
     await refresh();
   } catch (error) { show(error.message, error.data ?? null, true); }
   finally { button.disabled = false; }
