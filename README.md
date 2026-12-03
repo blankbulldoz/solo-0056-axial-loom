@@ -30,8 +30,11 @@ python3 -m axial --port 8756 --db axial-state.sqlite3
 ## 验证
 
 ```bash
-python3 -m compileall -q axial examples
+python3 -m compileall -q axial examples tests
+python3 -m unittest discover -s tests -t .
 python3 -m examples.walkthrough all
 ```
 
-核验从临时数据库启动真实服务，访问 HTTP 接口，包含成功和拒绝路径。也可单独执行 `probe`、`resume`、`restore`、`serving`、`review` 等工作流。自动化测试套件暂缓。
+核验从临时数据库启动真实服务，访问 HTTP 接口，包含成功和拒绝路径。也可单独执行 `probe`、`resume`、`restore`、`serving`、`review` 等工作流。
+
+`tests/` 另有时点特征回归套件：训练冻结与线上评分共用取数实现，套件用独立验算检查两端实际引用了哪些观测、缺了哪些通道、冻结行与整批拒绝结果，并注入共享缺陷证明测试仍会失败。输入覆盖窗口下界、知识时点、同点并列、迟到观测与补录历史；`python3 -m tests.fixtures` 可打印每条输入的推导。详见 `tests/README.md`。

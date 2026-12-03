@@ -7,7 +7,7 @@
     ".css",
     ".js"
   ],
-  "testing": "deferred",
+  "testing": "tests/ (python3 -m unittest discover -s tests -t .)",
   "build_command": "python3 -m compileall -q axial examples",
   "run_command": "python3 -m axial --port 8756",
   "workflow_checks": [
