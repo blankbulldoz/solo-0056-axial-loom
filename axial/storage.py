@@ -14,7 +14,9 @@ class Storage:
 
     @contextmanager
     def transaction(self, *, write=False):
-        db = sqlite3.connect(self.path, timeout=10, autocommit=True)
+        # isolation_level=None 即 autocommit 模式；事务由下面显式 BEGIN/COMMIT 管理。
+        # 该写法同时兼容 Python 3.11（autocommit 关键字要到 3.12 才提供）。
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")

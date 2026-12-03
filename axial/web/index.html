@@ -12,12 +12,14 @@
     <a class="wordmark" href="/" aria-label="轴谱首页"><span class="mark" aria-hidden="true"></span>轴谱</a>
     <p>模型交付工作台</p>
     <button id="demo" class="quiet">导入演示输入</button>
+    <button id="demo-validation" class="quiet">导入验证演示</button>
   </header>
   <main>
     <section class="workspace" aria-labelledby="workspace-title">
       <div class="heading"><div><p class="kicker">模型生命周期</p><h1 id="workspace-title">从信号到评分</h1></div><p id="lanes" class="lane-strip" aria-live="polite">正在读取发布状态</p></div>
       <nav class="stages" aria-label="工作阶段">
         <button data-stage="signals" aria-pressed="true">信号与契约<span>取数 · 冻结</span></button>
+        <button data-stage="validation" aria-pressed="false">前向验证<span>多折 · 预留设备</span></button>
         <button data-stage="training" aria-pressed="false">训练与发布<span>拟合 · 放行</span></button>
         <button data-stage="serving" aria-pressed="false">执行与复核<span>推理 · 评估</span></button>
       </nav>

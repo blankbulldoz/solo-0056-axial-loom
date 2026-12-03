@@ -1,4 +1,5 @@
 from .lifecycle import advance, begin, detail, freeze, infer, model, publish, setup
+from .validation_flow import run_validation_story
 
 
 def ingest(call):
@@ -141,13 +142,20 @@ def review(call):
 def experience(call):
     ui = call("/")
     assert 'lang="zh-CN"' in ui and "训练与发布" in ui and "执行与复核" in ui
+    assert "前向验证" in ui and "导入验证演示" in ui
     for asset in ("style.css", "app.js", "forms.js", "views.js"):
         assert call(f"/{asset}")
     assert call("/api/demo-inputs")["split"] == 130
+    assert len(call("/api/validation-demo")["plan"]["folds"]) == 3
     call("/missing", expected=404)
-    print("工作台：三个操作阶段及静态资源、演示输入和未知入口可访问")
+    print("工作台：四个操作阶段及静态资源、两套演示输入和未知入口可访问")
+
+
+def validation(call):
+    run_validation_story(call)
+    print("验证计划：多折冻结身份稳定、预留设备全程隔离、单类别折被标记、其余折可训练且统计随折变化、迟到修订与重叠折成本可追查")
 
 
 CHECKS = {"ingest": ingest, "contract": contract, "probe": probe, "snapshot": snapshot, "start": start,
           "register": register, "rollout": rollout, "restore": restore, "serving": serving, "review": review,
-          "experience": experience}
+          "experience": experience, "validation": validation}

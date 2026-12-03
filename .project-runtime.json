@@ -58,6 +58,10 @@
     {
       "workflow_id": "experience",
       "command": "python3 -m examples.walkthrough experience"
+    },
+    {
+      "workflow_id": "validation",
+      "command": "python3 -m examples.walkthrough validation"
     }
   ]
 }

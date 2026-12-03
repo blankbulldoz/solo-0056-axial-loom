@@ -3,7 +3,7 @@ import {labels, renderCatalog, renderResult} from "/views.js";
 
 const byId = (id) => document.getElementById(id);
 const operation = byId("operation"), payload = byId("payload"), message = byId("message");
-let stage = "signals", catalog = null, demo = null, result = null;
+let stage = "signals", catalog = null, demo = null, vdemo = null, result = null;
 
 async function request(path, input) {
   const options = input === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(input)};
@@ -18,14 +18,14 @@ function show(text, data, error = false) {
   message.classList.toggle("error", error);
   result = data;
   byId("copy").disabled = data === null;
-  renderResult(byId("result"), data);
+  renderResult(byId("result"), data, open);
 }
 
 function fill() {
   const [label, description, example] = stages[stage][operation.value];
   byId("description").textContent = description;
   byId("submit").textContent = label;
-  payload.value = JSON.stringify(example(demo, catalog), null, 2);
+  payload.value = JSON.stringify(example(demo, catalog, vdemo), null, 2);
 }
 
 async function open(kind, id) {
@@ -88,6 +88,25 @@ byId("demo").addEventListener("click", async (event) => {
   finally { button.disabled = false; }
 });
 
+byId("demo-validation").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    vdemo ??= await request("validation-demo");
+    const signals = await request("signals", {signals: vdemo.signals});
+    const tags = await request("labels", {labels: vdemo.labels});
+    const contract = await request("contracts", vdemo.contract);
+    await refresh();
+    selectStage("validation");
+    operation.value = "validation-plans";
+    fill();
+    payload.value = JSON.stringify({...vdemo.plan, contract: contract.id}, null, 2);
+    show("验证演示已就绪：4 台主轴（含高采样量预留设备 spindle-4）与 3 个折边界已填入，可直接建立计划。",
+      {inserted: signals.inserted + tags.inserted, folds: vdemo.plan.folds.length});
+  } catch (error) { show(error.message, error.data ?? null, true); }
+  finally { button.disabled = false; }
+});
+
 byId("copy").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], {type: "application/json"}));
   const link = document.createElement("a");
@@ -101,5 +120,6 @@ byId("fill").addEventListener("click", fill);
 operation.addEventListener("change", fill);
 for (const button of document.querySelectorAll("[data-stage]")) button.addEventListener("click", () => selectStage(button.dataset.stage));
 selectStage("signals");
-Promise.all([refresh(), request("demo-inputs").then((input) => { demo = input; })])
+Promise.all([refresh(), request("demo-inputs").then((input) => { demo = input; }),
+  request("validation-demo").then((input) => { vdemo = input; })])
   .then(() => fill()).catch((error) => show(error.message, error.data ?? null, true));

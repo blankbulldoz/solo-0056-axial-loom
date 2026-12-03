@@ -51,6 +51,15 @@
       ]
     },
     {
+      "id": "validation-plan",
+      "name": "编排多折前向验证计划并逐折冻结",
+      "responsibility": "一次样本清单、贯穿全计划隔离的预留设备与多折训练截止/标签截止/验证区间，生成可交给既有训练入口的折数据集、可追查台账、折比较与重叠折重跑成本估算",
+      "files": [
+        "axial/validation.py",
+        "axial/validation_demo.py"
+      ]
+    },
+    {
       "id": "optimizer",
       "name": "拥有归一化、梯度、训练游标和留出结果",
       "responsibility": "拥有归一化、梯度、训练游标和留出结果",
@@ -322,6 +331,30 @@
       "success": "服务界面和演示输入可用",
       "failure": "未知入口返回失败",
       "verification": "python3 -m examples.walkthrough experience"
+    },
+    {
+      "id": "validation",
+      "name": "建立多折前向验证计划并比较折结果",
+      "entry": "POST /api/validation-plans · POST /api/validation-plans/compare · POST /api/validation-plans/cost",
+      "module_ids": [
+        "transport",
+        "persistence",
+        "journal",
+        "encoding",
+        "corpus",
+        "validation-plan",
+        "optimizer"
+      ],
+      "steps": [
+        "导入三台演示主轴加高采样量预留设备的同一批清单",
+        "提交预留设备与多折训练截止、标签截止、验证区间",
+        "核对：重复提交同身份、迟到标签早折不可见晚折可见、预留设备训练窗样本被隔离",
+        "各折数据集交给既有训练入口，比较归一化统计与预留指标",
+        "估算新增重叠折成本，追加迟到修订后重开计划核对身份边界"
+      ],
+      "success": "每折生成可训练冻结数据集与纳入排除台账，可用折全部训练成功",
+      "failure": "重复折标识或倒置区间被拒绝；单类别折被标记且不阻塞其他折",
+      "verification": "python3 -m examples.walkthrough validation"
     }
   ],
   "complexity": {

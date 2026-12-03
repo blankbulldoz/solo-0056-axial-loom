@@ -9,6 +9,15 @@ export const stages = {
     probe: ["探查时点向量", "比较取样刻度与知晓刻度，可列出实际使用的观测。", (_, c) => ({contract: latest(c, "contract"), sample})],
     datasets: ["冻结训练数据集", "切分刻度划分训练和留出区，先从样例填入显式样本列表。", (d, c) => ({name: "spindle-trial", contract: latest(c, "contract"), split: d?.split ?? 130, label_cutoff: d?.label_cutoff ?? 200, samples: d?.samples ?? []})],
   },
+  validation: {
+    "validation-plans": ["建立前向验证计划", "一次样本清单、贯穿全计划隔离的预留设备，以及各折训练截止/标签截止/验证区间；每折生成可直接训练的冻结数据集和纳入排除台账。", (_, c, v) => v?.plan ? {...v.plan, contract: latest(c, "contract") || v.plan.contract} : {
+      name: "spindle-forward-validation", contract: latest(c, "contract"), reserved: ["spindle-4"],
+      samples: [{asset: "spindle-1", tick: 20}, {asset: "spindle-4", tick: 120}],
+      folds: [{key: "f1", name: "早折", train_cutoff: 100, label_cutoff: 200, validation: {start: 120, end: 180}}]
+    }],
+    "validation-compare": ["比较各折结果", "汇总计划各折的状态、归一化统计、训练运行、登记模型与预留验证指标，并给出跨折训练集重叠。", (_, c) => ({plan: latest(c, "plan")})],
+    "validation-cost": ["估算重叠折重跑成本", "预览新增一个重叠折的纳入排除、与现有折的样本重叠和确定性运算量；不写任何制品。", (_, c, v) => ({plan: latest(c, "plan"), steps: v?.candidate?.steps ?? 160, fold: v?.candidate?.fold ?? {key: "f4", name: "扩展折", train_cutoff: 240, label_cutoff: 360, validation: {start: 300, end: 360}}})],
+  },
   training: {
     train: ["建立训练计划", "使用已冻结数据的训练区计算归一化参数。", (_, c) => ({dataset: latest(c, "dataset"), steps: 120, rate: 0.15, threshold: 0.5})],
     advance: ["推进训练", "用当前游标推进。多次推进或一次完成的结果一致。", (_, c) => {const run = c?.run.find((row) => row.state !== "complete"); return {run: run?.id ?? "", expected_cursor: run?.cursor ?? 0, count: 120};}],
