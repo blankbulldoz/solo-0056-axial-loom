@@ -1,4 +1,5 @@
-export const labels = {contract: "特征契约", dataset: "冻结数据集", run: "训练运行", model: "模型制品", batch: "推理批次", review: "评估报告"};
+export const labels = {contract: "特征契约", dataset: "冻结数据集", run: "训练运行", model: "模型制品", batch: "推理批次", review: "评估报告",
+  handoff_candidate: "交接候选", handoff_import: "交接导入记录", handoff_trust: "来源信任", handoff_export: "交接导出"};
 const names = {inserted: "新增记录", cursor: "训练游标", steps: "计划步数", size: "评分行数", epoch: "发布代", coverage: "标签覆盖率", accuracy: "准确率", known: "已知标签", log_loss: "对数损失", train: "训练区", holdout: "留出区", excluded: "排除"};
 const state = {ready: "待训练", training: "训练中", complete: "已完成"};
 
@@ -55,7 +56,8 @@ export function renderResult(target, data) {
 }
 
 export function renderCatalog(target, catalog, stage, open) {
-  const kinds = {signals: ["contract", "dataset"], training: ["run", "model"], serving: ["batch", "review"]}[stage];
+  const kinds = {signals: ["contract", "dataset"], training: ["run", "model"],
+    handoff: ["handoff_candidate", "handoff_import"], serving: ["batch", "review"]}[stage];
   const rows = kinds.flatMap((kind) => catalog[kind].map((item) => {
     const button = node("button", "打开");
     button.className = "quiet";
@@ -64,6 +66,14 @@ export function renderCatalog(target, catalog, stage, open) {
     let context = item.name ?? state[item.state] ?? (item.metrics ? `标签水位 ${item.label_cutoff}` : "—");
     if (item.release) context = `${item.release.lane} · 第 ${item.release.epoch} 代`;
     if (item.validation) context = `准确率 ${(item.validation.accuracy * 100).toFixed(1)}%`;
+    if (kind === "handoff_candidate") {
+      context = `${item.source_verified ? "来源已核验" : "来源未核验"} · 准确率 ${
+        item.accuracy === null || item.accuracy === undefined ? "—" : `${(item.accuracy * 100).toFixed(1)}%`} · 导入 ${item.import_count} 次`;
+    }
+    if (kind === "handoff_import") {
+      context = `${item.outcome === "accepted" ? "已登记候选" : "导入被拒绝"}${
+        item.source_verified ? " · 来源核验通过" : ""}${item.reason ? ` · ${item.reason}` : ""}`;
+    }
     return [labels[kind], item.id.slice(-12), context, button];
   }));
   target.replaceChildren(rows.length ? table(["类型", "记录后缀", "摘要", "查看"], rows) : node("p", "当前阶段还没有保存记录。"));

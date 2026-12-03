@@ -29,8 +29,11 @@ function fill() {
 }
 
 async function open(kind, id) {
-  try { show(labels[kind], await request(`artifact/${kind}/${id}`)); }
-  catch (error) { show(error.message, error.data ?? null, true); }
+  try {
+    if (kind === "handoff_candidate") return show(labels[kind], await request(`handoff/candidate/${id}`));
+    if (kind === "handoff_import") return show(labels[kind], await request(`handoff/import/${id}`));
+    show(labels[kind], await request(`artifact/${kind}/${id}`));
+  } catch (error) { show(error.message, error.data ?? null, true); }
 }
 
 function refreshView() {

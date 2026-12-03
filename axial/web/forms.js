@@ -16,6 +16,11 @@ export const stages = {
     publish: ["发布模型", "通道准确率要求与本次预期发布代同时生效。", (_, c) => ({lane, expected: epoch(c), model: latest(c, "model")})],
     restore: ["回退发布", "使用通道历史中的某一代创建新的发布代。", (_, c) => ({lane, expected: epoch(c), epoch: 1})],
   },
+  handoff: {
+    "handoff/export": ["导出交接包", "在训练机服务上选择已登记模型。包内只有模型、输入契约和允许留档的验证摘要；训练样本、标签明细与数据库不离开训练机。导出响应里的 trust_anchor 需带外登记到工作站。", (_, c) => ({model: latest(c, "model"), source_id: "training-room"})],
+    "handoff/trust": ["登记来源信任密钥", "把训练机导出结果 trust_anchor 中的 source_id、key_id、secret 原样登记到本站，作为核验交接来源的信任锚。", () => ({source_id: "training-room", key_id: "sk-0123456789abcdef", secret: "0123456789abcdef0123456789abcdef0123456789abcdef"})],
+    "handoff/import": ["导入交接包", "把导出结果中的 package 完整 JSON 粘贴到下方（直接作为请求体）。结构一致即登记候选；来源签名或信任锚不符时候选标记为未核验，现有发布入口会拒绝放行。", () => ({})],
+  },
   serving: {
     infer: ["发出一批评分", "全批使用同一发布代。任一行缺少必需通道时整批拒绝。", (d, c) => ({lane, expected: epoch(c), samples: d?.evidence_samples ?? [sample]})],
     review: ["按标签水位评估", "只读取原评分，按指定水位选择当时可见的标签修订。", (_, c) => ({batch: latest(c, "batch"), label_cutoff: 183})],

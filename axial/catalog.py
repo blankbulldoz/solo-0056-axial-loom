@@ -1,4 +1,4 @@
-from . import artifacts, lanes
+from . import artifacts, handoff, lanes
 from .faults import Rejected
 from .wire import token
 
@@ -11,7 +11,12 @@ summaries = {
 
 
 def index(db):
-    return {"lanes": lanes.overview(db), **{kind: artifacts.recent(db, kind, keys) for kind, keys in summaries.items()}}
+    return {"lanes": lanes.overview(db),
+            **{kind: artifacts.recent(db, kind, keys) for kind, keys in summaries.items()},
+            "handoff_candidate": handoff.list_candidates(db),
+            "handoff_import": handoff.list_imports(db),
+            "handoff_trust": handoff.list_trust(db),
+            "handoff_export": handoff.list_exports(db)}
 
 
 def detail(db, kind, key):
