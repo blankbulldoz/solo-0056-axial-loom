@@ -64,7 +64,7 @@ byId("command").addEventListener("submit", async (event) => {
     try { input = JSON.parse(payload.value); }
     catch { throw new Error("请求内容需要是有效的 JSON。"); }
     const selected = operation.value;
-    show(`${stages[stage][selected][0]}完成`, await request(selected, input));
+    show(`${stages[stage][selected][0]}完成`, await request(selected === "advanceReview" ? "review" : selected, input));
     await refresh();
   } catch (error) { show(error.message, error.data ?? null, true); }
   finally { button.disabled = false; }

@@ -19,6 +19,7 @@ export const stages = {
   serving: {
     infer: ["发出一批评分", "全批使用同一发布代。任一行缺少必需通道时整批拒绝。", (d, c) => ({lane, expected: epoch(c), samples: d?.evidence_samples ?? [sample]})],
     review: ["按标签水位评估", "只读取原评分，按指定水位选择当时可见的标签修订。", (_, c) => ({batch: latest(c, "batch"), label_cutoff: 183})],
+    advanceReview: ["接着封存版推进复核", "从已封存的复核接着推进水位，只重处理受影响评分行；旧版报告保持可打开。", (_, c) => ({based_on: latest(c, "review"), label_cutoff: 204})],
   },
 };
 

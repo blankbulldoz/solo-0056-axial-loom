@@ -24,4 +24,4 @@ def update(db, kind, item):
 
 def recent(db, kind, keys):
     rows = db.execute("SELECT document FROM artifacts WHERE kind=? ORDER BY rowid DESC LIMIT 50", (kind,))
-    return [{key: item[key] for key in ("id", *keys)} for item in map(lambda row: json.loads(row[0]), rows)]
+    return [{key: item.get(key) for key in ("id", *keys)} for item in map(lambda row: json.loads(row[0]), rows)]

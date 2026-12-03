@@ -6,7 +6,7 @@ from .wire import token
 summaries = {
     "contract": ("name", "channels"), "dataset": ("name", "contract", "counts"),
     "run": ("dataset", "cursor", "steps", "state"), "model": ("contract", "threshold", "validation"),
-    "batch": ("release", "size"), "review": ("batch", "label_cutoff", "metrics"),
+    "batch": ("release", "size"), "review": ("batch", "label_cutoff", "metrics", "advance"),
 }
 
 

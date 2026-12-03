@@ -26,3 +26,12 @@ def revision(db, asset, tick, limit):
         "ORDER BY available DESC, id DESC LIMIT 1", (asset, tick, limit),
     ).fetchone()
     return dict(row) if row is not None else None
+
+
+def visible(db, asset, tick, limit):
+    """同一时间线上、按择一顺序（available 降序、同刻 id 降序）排列的全部可见修订。"""
+    rows = db.execute(
+        "SELECT id, available, value FROM labels WHERE asset=? AND tick=? AND available<=? "
+        "ORDER BY available DESC, id DESC", (asset, tick, limit),
+    ).fetchall()
+    return [dict(row) for row in rows]

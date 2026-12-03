@@ -1,8 +1,17 @@
 import sqlite3
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 
 from .schema import DDL
+
+
+def connect(path):
+    if sys.version_info >= (3, 12):
+        return sqlite3.connect(path, timeout=10, autocommit=True)
+    db = sqlite3.connect(path, timeout=10)
+    db.isolation_level = None  # 显式事务，等同 3.12 的 autocommit=True
+    return db
 
 
 class Storage:
@@ -14,7 +23,7 @@ class Storage:
 
     @contextmanager
     def transaction(self, *, write=False):
-        db = sqlite3.connect(self.path, timeout=10, autocommit=True)
+        db = connect(self.path)
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
